@@ -3833,7 +3833,7 @@
     if (!over.length) return '';
     return '<section class="card sc-alert" role="note" aria-label="Troppo tempo ' + when + '"><h3>' + I.ui('troppo') + ' Troppo ' + when + '</h3><div class="sc-chips">' + over.map(function (a) {
       var more = a.avg == null ? 0 : a.s - a.avg;
-      return '<div class="sc-chip">' + I.ui(L.screenIcon(a.name), { cls: 'ic-tile' }) + '<span><b>' + esc(a.name) + '</b><small>' + (more >= 300 ? '+' + L.screenTime(more) + ' sulla media' : 'oltre un\'ora') + '</small></span><strong>' + L.screenTime(a.s) + '</strong></div>';
+      return '<div class="sc-chip">' + I.ui(L.screenIcon(a.name), { cls: 'ic-sym' }) + '<span><b>' + esc(a.name) + '</b><small>' + (more >= 300 ? '+' + L.screenTime(more) + ' sulla media' : 'oltre un\'ora') + '</small></span><strong>' + L.screenTime(a.s) + '</strong></div>';
     }).join('') + '</div></section>';
   }
   function renderSchermo() {
@@ -3848,7 +3848,7 @@
         '<span class="sc-l">' + (x.date === t ? 'Oggi' : L.GIORNI[L.weekday(x.date)].slice(0, 3) + ' <small>' + dm(x.date) + '</small>') + '</span></div>';
     }
     function app(a, bad) {
-      return '<div class="rn-r row' + (bad ? ' bad' : '') + '"><span>' + I.ui(L.screenIcon(a.name), { cls: 'ic-tile' }) + esc(a.name) + '</span><span class="rn-bar"><i data-mo="bar" style="width:' + pctW(top ? a.s / top : 0) + '"></i></span>' +
+      return '<div class="rn-r row' + (bad ? ' bad' : '') + '"><span>' + I.ui(L.screenIcon(a.name), { cls: 'ic-sym' }) + esc(a.name) + '</span><span class="rn-bar"><i data-mo="bar" style="width:' + pctW(top ? a.s / top : 0) + '"></i></span>' +
         '<span class="sc-flag">' + flag(bad) + '</span><b>' + T(a.s) + '</b></div>';
     }
 
@@ -5166,7 +5166,7 @@
     var nw = '';
     try { nw = FU.weeklyCard(foodCtx()); } catch (e) { console.error('Nutrizione in Andamento', e); }
     if (nw) html += nw;
-    html += '<div class="card"><h3>' + ic('alert') + ' Quando cedi</h3><p class="hint" style="margin-top:-4px">Riuscita per giorno della settimana negli ultimi 90 giorni (solo i giorni richiesti; saltati e vacanze esclusi).</p><div class="wd-grid">' + weekdayCards() + '</div></div>';
+    html += '<div class="card"><h3>' + ic('troppo') + ' Quando cedi</h3><p class="hint" style="margin-top:-4px">Riuscita per giorno della settimana negli ultimi 90 giorni (solo i giorni richiesti; saltati e vacanze esclusi).</p><div class="wd-grid">' + weekdayCards() + '</div></div>';
     html += medalStrip();
     return html;
   }
@@ -6407,7 +6407,7 @@
     html += '<div class="set-section" id="set-avvio"><h3>' + ic('mac') + ' Avvio</h3><div class="card"><div class="rowline">' +
       '<label class="check grow"><input type="checkbox" data-act="login" data-key="login"' + (ui.login ? ' checked' : '') + (host.isNative ? '' : ' disabled') + '>Apri 27 OS al login (nascosta, resta nella barra dei menu)</label></div></div></div>';
 
-    html += '<div class="set-section" id="set-dati"><h3>' + ic('download') + ' Dati</h3><div class="card"><div class="rowline">' +
+    html += '<div class="set-section" id="set-dati"><h3>' + ic('data') + ' Dati</h3><div class="card"><div class="rowline">' +
       '<button class="btn btn-sm" data-act="export" data-key="export">' + ic('download') + 'Esporta JSON</button>' +
       '<button class="btn btn-sm" data-act="import" data-key="import">' + ic('upload') + 'Importa JSON…</button>' +
       '<button class="btn btn-sm" data-act="reveal" data-key="reveal"' + (host.isNative ? '' : ' disabled') + '>' + ic('folder') + 'Mostra cartella dati</button></div>' +
@@ -6417,7 +6417,7 @@
       '<p class="hint">Scorciatoie: 1–9 cambiano scheda, 0 apre Schermo, ← → cambiano giorno, f apre il focus, Esc chiude.</p></div></div>';
 
     html += '<div class="set-section" id="set-info"><h3>' + ic('question') + ' Info</h3><div class="card">' +
-      '<p class="credits">Icone: Phosphor Icons, licenza MIT. Capitoli e trofeo d\'alloro: game-icons.net, di Lorc e Delapouite, CC BY 3.0. Le licenze sono in web/icons.</p>' +
+      '<p class="credits">Icone: Ionicons, licenza MIT; l\'omino della corsa è di MingCute (Apache 2.0), le faccine sono di Fluent UI System Icons (MIT), i loghi e poche altre di Phosphor Icons (MIT). Capitoli e trofeo d\'alloro: game-icons.net, di Lorc e Delapouite, CC BY 3.0. Le licenze sono in web/icons.</p>' +
       '<p class="credits">Alimenti: USDA FoodData Central, pubblico dominio. Ricerca in rete: Open Food Facts, licenza ODbL.</p>' +
       '<p class="credits">Opere: pubblico dominio e CC0, da Wikimedia Commons; Ercole e Alessandro sono disegni dell\'app (elenco in art/README.md)</p></div></div>';
 
@@ -7776,7 +7776,6 @@
     b.innerHTML = ic(TAB_ICON[tab]) + '<span class="tab-name">' + esc(tab === 'progetto' ? PROJ_NAME : b.textContent) + '</span>';
   });
   if (typeof MOTION !== 'undefined') MOTION.attachTips(document);
-  if ($('brandMark')) $('brandMark').innerHTML = I.game('livello');
 
   function scrollEdge() { document.documentElement.classList.toggle('scrolled', window.scrollY > 4); }
   window.addEventListener('scroll', scrollEdge, { passive: true });

@@ -35,7 +35,7 @@
 
     sliders: 'impostazioni', question: 'info', note: 'nota', sound: 'suono', soundOff: 'muto', link: 'collega', project: 'progetto',
 
-    moon: 'sonno', screen: 'schermi', gym: 'palestra', pulse: 'hp', steps: 'passi', battery: 'xp', backup: 'copie',
+    moon: 'sonno', screen: 'schermi', gym: 'palestra', pulse: 'hp', steps: 'passi', battery: 'xp', backup: 'copie', data: 'dati',
 
     fork: 'nutrizione', protein: 'proteine', kcal: 'kcal', micro: 'integratori',
     mealColazione: 'pasto-colazione', mealPranzo: 'pasto-pranzo', mealCena: 'pasto-cena', mealSpuntini: 'pasto-spuntini'

@@ -37,7 +37,7 @@
   --r:22px;
   --r-in:14px;
   --r-sm:10px;
-  --tr:.27; /* raggio delle icone a riquadro, in parti del lato: uguale sul telefono */
+  --tr:.27; /* raggio dell'icona di 27 OS nella barra, in parti del lato */
   --side-w:212px;
   --hdr-w:0px;
   /* caratteri: --num per i numeri in evidenza (arrotondati, peso 600) */
@@ -58,29 +58,19 @@
   --a-pasto:#ffd23f;
   --a-progetto:#ffa062;
   --a-gioco:#cf9bff;
-  /* icone a riquadro: simbolo bianco su due tinte dall'alto in basso (bianco ≥ 3:1 sulla tinta di mezzo) */
-  --i-sonno-1:#8e8cff;
-  --i-sonno-2:#5e5ce6;
-  --i-fare-1:#f0901e;
-  --i-fare-2:#cf6200;
-  --i-gente-1:#ff6b9d;
-  --i-gente-2:#ff2d78;
-  --i-meta-1:#27b5ad;
-  --i-meta-2:#0a7f90;
-  --i-scade-1:#ff7a70;
-  --i-scade-2:#f0382b;
-  --i-studio-1:#4da6ff;
-  --i-studio-2:#0a6cff;
-  --i-allen-1:#34b95f;
-  --i-allen-2:#15843a;
-  --i-pasto-1:#dc9b00;
-  --i-pasto-2:#b07000;
-  --i-progetto-1:#fa8a4e;
-  --i-progetto-2:#dc4f1c;
-  --i-gioco-1:#c987ff;
-  --i-gioco-2:#9b3fe8;
-  --i-imp-1:#a7adb8;
-  --i-imp-2:#6b7280;
+  /* la tinta piena di ogni area: fondo dei distintivi (medaglie, patroni), sotto un simbolo bianco a 3:1 */
+  --i-sonno:#5e5ce6;
+  --i-fare:#cf6200;
+  --i-gente:#ff2d78;
+  --i-meta:#0a7f90;
+  --i-scade:#f0382b;
+  --i-studio:#0a6cff;
+  --i-allen:#15843a;
+  --i-pasto:#b07000;
+  --i-progetto:#dc4f1c;
+  --i-gioco:#9b3fe8;
+  --i-imp:#6b7280;
+  --on:#34b95f; /* interruttore acceso */
   /* tinte della linea del giorno e dei grafici (riempimenti ≥ 3:1): --t-segno è il rosso di «obiettivo raggiunto» */
   --t-studio:#64b5ff;
   --t-allen:#4be07a;
@@ -231,8 +221,7 @@ html.native .fv-body{padding-top:9px}
 html.native .fv-top{padding-left:64px}
 .brand{display:flex;align-items:center;gap:10px}
 .side .brand{padding:2px 8px 4px}
-.brand-mark{flex:none;width:26px;height:26px;border-radius:calc(26px*var(--tr));corner-shape:superellipse(1.7);display:grid;place-items:center;color:var(--ink);background:var(--fill2);box-shadow:var(--edge)}
-.brand-mark .ic,.brand-mark .gi{width:17px;height:17px}
+.brand-mark{flex:none;width:26px;height:26px;border-radius:calc(26px*var(--tr));corner-shape:superellipse(1.7);box-shadow:var(--edge)}
 .brand h1{letter-spacing:-.01em}
 .side-g{display:flex;flex-direction:column;gap:1px}
 .side-lbl{padding:0 8px 4px;font-size:12px;font-weight:600;color:var(--muted)}
@@ -298,7 +287,7 @@ html.scrolled .hdr::before{opacity:1}
 .on-sky{color:var(--ink)}
 .th{margin:0 0 16px}
 .th-title{display:flex;align-items:center;gap:12px;min-height:36px;padding-right:var(--hdr-w);font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.016em}
-.th-title>svg.gi{--t:36px}
+.th-title>svg.gi{--t:34px;--k:var(--ink)}
 .th-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--tab-ac,var(--ink))}
 .th-sub{margin:8px 0 0;max-width:62ch;font-size:20px;line-height:1.3;font-weight:600;color:var(--ink)}
 /* i 3–4 numeri della scheda: riquadri affiancati, come i widget di Salute */
@@ -362,7 +351,7 @@ html.scrolled .hdr::before{opacity:1}
 .card .card,.card .o-sec,.card .hrow,.card .kpi,.card .mtile,.card .tr-card,.card .wd-card,.card .medal-card,.card .meal-card,.card .night-c,.card .area-group,
 .ieri .night-c,.ieri .hrow,.o-sec .hrow,.o-sec .kpi,.o-sec .mtile,.o-sec .card,.v-card .hrow,.v-card .o-sec,.set-section .card,.set-section .hrow,.set-section .kpi{background:transparent;box-shadow:none;border-radius:0}
 .card .card,.card .o-sec,.o-sec .card,.v-card .o-sec,.set-section .card{margin:0;padding:0}
-/* testa di card: icona a riquadro, titolo, a destra l'azione */
+/* testa di card: simbolo, titolo, a destra l'azione */
 .card>h3,.set-section>h3,.wr-title h3,.rn-head h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .card>h3,.set-section>h3{margin:0 0 12px}
 h3 .muted{font-size:13.5px;font-weight:400}
@@ -376,23 +365,21 @@ h3>.tag,h3>.btn,h3>.chip{margin-left:auto}
 .view>.notreq,.view>.hint,.view>.empty,.o-below>.notreq{margin:16px 0 0;padding:12px 18px}
 .o-below>.notreq{margin:0}
 .view>.fp-undo{margin:0 0 14px;padding:8px 18px}
-/* icona a riquadro, come in Impostazioni: simbolo bianco su un colore pieno. --t è il lato; --k1 e --k2 le dà l'icona */
-.ic.ic-tile,.tab svg.gi,.th-title>svg.gi,.view h3>svg.gi,.view .o-h>svg.gi,.view h3>.hicon>svg.gi,.view .area-ic>svg.gi,.view .meal-ic>svg.gi,.view .start-ic>svg.gi,.view h3>.ic.glyph{box-sizing:border-box;flex:none;width:var(--t,26px);height:var(--t,26px);
-  padding:calc(var(--t,26px)*.18);border-radius:calc(var(--t,26px)*var(--tr));corner-shape:superellipse(1.7);color:var(--ink);background:linear-gradient(180deg,var(--k1,var(--i-imp-1)),var(--k2,var(--i-imp-2)));box-shadow:var(--edge)}
+/* il simbolo nelle teste e nella barra: nudo, nel colore della sua area (--k), come in Salute e Promemoria. --t è il lato */
+.ic.ic-sym,.tab svg.gi,.th-title>svg.gi,.view h3>svg.gi,.view .o-h>svg.gi,.view h3>.hicon>svg.gi,.view .area-ic>svg.gi,.view .meal-ic>svg.gi,.view .start-ic>svg.gi{box-sizing:border-box;flex:none;width:var(--t,26px);height:var(--t,26px);padding:2px;color:var(--k,var(--muted))}
 .view h3>.hicon{width:auto;height:auto}
-.view h3>.g-alert{--k1:var(--i-scade-1);--k2:var(--i-scade-2)}
-/* la tinta di ogni icona è quella della sua area, uguale sul telefono: --k il simbolo dentro le righe, --k1/--k2 il riquadro */
-.gi-sonno,.gi-sera,.gi-schermi,.gi-trofeo-diamante,.gi-app-twitch,.gi-app-musica,.gi-app-altro,.gi-app-terminale,.gi-app-x,.gi-iphone,.gi-mac{--k:var(--a-sonno);--k1:var(--i-sonno-1);--k2:var(--i-sonno-2)}
-.gi-giornata-piena,.gi-calendario,.gi-fare,.gi-cronometro,.gi-kcal,.gi-campanella,.gi-serie{--k:var(--a-fare);--k1:var(--i-fare-1);--k2:var(--i-fare-2)}
-.gi-persone,.gi-persona,.gi-umore,.gi-compleanno,.gi-hp,.gi-area-corpo,.gi-mobilita,.gi-passi,.gi-app-instagram,.gi-app-tiktok{--k:var(--a-gente);--k1:var(--i-gente-1);--k2:var(--i-gente-2)}
-.gi-obiettivi,.gi-andamento,.gi-area-disciplina,.gi-medaglia,.gi-trofeo,.gi-trofeo-alloro,.gi-livello,.gi-evitare,.gi-da-capo,.gi-umore-5{--k:var(--a-meta);--k1:var(--i-meta-1);--k2:var(--i-meta-2)}
-.gi-scadenze,.gi-documento,.gi-umore-1,.gi-troppo,.gi-app-youtube,.gi-app-reddit,.gi-app-video{--k:var(--a-scade);--k1:var(--i-scade-1);--k2:var(--i-scade-2)}
-.gi-studio,.gi-lettura,.gi-esami,.gi-lingua,.gi-area-mente,.gi-acqua,.gi-posta,.gi-info,.gi-collega,.gi-app-facebook,.gi-app-linkedin,.gi-app-safari,.gi-app-chrome,.gi-app-foto,.gi-app-fotocamera{--k:var(--a-studio);--k1:var(--i-studio-1);--k2:var(--i-studio-2)}
-.gi-palestra,.gi-corsa,.gi-area-forza,.gi-peso,.gi-girovita,.gi-integratori,.gi-umore-4,.gi-app-whatsapp,.gi-app-spotify,.gi-app-mappe,.gi-app-messaggi{--k:var(--a-allen);--k1:var(--i-allen-1);--k2:var(--i-allen-2)}
-.gi-nutrizione,.gi-pasto-colazione,.gi-pasto-pranzo,.gi-pasto-cena,.gi-pasto-spuntini,.gi-proteine,.gi-xp,.gi-umore-3{--k:var(--a-pasto);--k1:var(--i-pasto-1);--k2:var(--i-pasto-2)}
-.gi-progetto,.gi-viaggio,.gi-vacanza,.gi-aereo,.gi-umore-2,.gi-app-claude{--k:var(--a-progetto);--k1:var(--i-progetto-1);--k2:var(--i-progetto-2)}
-.gi-personaggio,.gi-corona,.gi-diario,.gi-nota,.gi-scudo,.gi-suono,.gi-muto{--k:var(--a-gioco);--k1:var(--i-gioco-1);--k2:var(--i-gioco-2)}
-.gi-impostazioni,.gi-copie{--k:var(--t-routine);--k1:var(--i-imp-1);--k2:var(--i-imp-2)}
+/* la tinta di ogni icona è quella della sua area, uguale sul telefono: --k il simbolo, --k2 il fondo pieno dei distintivi */
+.gi-sonno,.gi-sera,.gi-schermi,.gi-trofeo-diamante,.gi-app-twitch,.gi-app-musica,.gi-app-altro,.gi-app-terminale,.gi-app-x,.gi-iphone,.gi-mac{--k:var(--a-sonno);--k2:var(--i-sonno)}
+.gi-giornata-piena,.gi-calendario,.gi-fare,.gi-cronometro,.gi-kcal,.gi-campanella,.gi-serie{--k:var(--a-fare);--k2:var(--i-fare)}
+.gi-persone,.gi-persona,.gi-umore,.gi-compleanno,.gi-hp,.gi-area-corpo,.gi-mobilita,.gi-passi,.gi-app-instagram,.gi-app-tiktok{--k:var(--a-gente);--k2:var(--i-gente)}
+.gi-obiettivi,.gi-andamento,.gi-area-disciplina,.gi-medaglia,.gi-trofeo,.gi-trofeo-alloro,.gi-livello,.gi-evitare,.gi-da-capo,.gi-umore-5{--k:var(--a-meta);--k2:var(--i-meta)}
+.gi-scadenze,.gi-documento,.gi-umore-1,.gi-troppo,.gi-app-youtube,.gi-app-reddit,.gi-app-video{--k:var(--a-scade);--k2:var(--i-scade)}
+.gi-studio,.gi-lettura,.gi-esami,.gi-lingua,.gi-area-mente,.gi-acqua,.gi-posta,.gi-info,.gi-collega,.gi-app-facebook,.gi-app-linkedin,.gi-app-safari,.gi-app-chrome,.gi-app-foto,.gi-app-fotocamera{--k:var(--a-studio);--k2:var(--i-studio)}
+.gi-palestra,.gi-corsa,.gi-area-forza,.gi-peso,.gi-girovita,.gi-integratori,.gi-umore-4,.gi-app-whatsapp,.gi-app-spotify,.gi-app-mappe,.gi-app-messaggi{--k:var(--a-allen);--k2:var(--i-allen)}
+.gi-nutrizione,.gi-pasto-colazione,.gi-pasto-pranzo,.gi-pasto-cena,.gi-pasto-spuntini,.gi-proteine,.gi-xp,.gi-umore-3{--k:var(--a-pasto);--k2:var(--i-pasto)}
+.gi-progetto,.gi-viaggio,.gi-vacanza,.gi-aereo,.gi-umore-2,.gi-app-claude{--k:var(--a-progetto);--k2:var(--i-progetto)}
+.gi-personaggio,.gi-corona,.gi-diario,.gi-nota,.gi-scudo,.gi-suono,.gi-muto{--k:var(--a-gioco);--k2:var(--i-gioco)}
+.gi-impostazioni,.gi-copie,.gi-dati{--k:var(--t-routine);--k2:var(--i-imp)}
 /* la tinta della scheda aperta: barre, anelli e grafici senza una tinta loro */
 #view-agenda{--accent:var(--a-fare)}
 #view-schermo{--accent:var(--a-sonno)}
@@ -514,7 +501,7 @@ span.v-goal-t{cursor:default}
 .check{display:flex;align-items:center;gap:12px;font-size:15px;cursor:pointer}
 .check input[type=checkbox],input.switch{-webkit-appearance:none;appearance:none;order:2;flex:none;position:relative;width:46px;height:26px;margin:0 0 0 auto;border-radius:99px;background:var(--fill2);cursor:pointer;transition:background-color .25s}
 .check input[type=checkbox]::before,input.switch::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:22px;border-radius:99px;background:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.28);transition:transform .35s var(--ease)}
-.check input[type=checkbox]:checked,input.switch:checked{background:var(--i-allen-1)}
+.check input[type=checkbox]:checked,input.switch:checked{background:var(--on)}
 .check input[type=checkbox]:checked::before,input.switch:checked::before{transform:translateX(15px)}
 .check input[type=checkbox]:disabled,input.switch:disabled{opacity:.45}
 /* campi: pozzetto scuro senza bordo; a fuoco un alone di 3 px */
@@ -793,7 +780,7 @@ body:has(.fv:not([hidden])) #grain{display:block;opacity:.1}
 /* stemma del livello e medaglie: gettoni con il numero arrotondato */
 .lvcrest .lv-rule{stroke:var(--a-gioco);stroke-width:2.6}
 .lvcrest .lv-fill{fill:var(--fill)}
-.lvcrest.current .lv-fill{fill:var(--i-gioco-2)}
+.lvcrest.current .lv-fill{fill:var(--i-gioco)}
 .lvcrest .lv-num{fill:var(--ink);font-family:var(--num);font-weight:600}
 .lvcrest:not(.current) .lv-rule{stroke:var(--muted)}
 /* medaglie: gettoni di metallo col distintivo del colore della sua icona; da prendere, vetro chiaro e distintivo grigio */
@@ -1606,7 +1593,7 @@ svg.chart .pt-end{fill:var(--a-allen);stroke:var(--glass-opaque);stroke-width:2.
 .ar-av{position:relative;flex:none}
 .ar-av .pt-medal{display:block;width:56px;height:56px}
 .ar-av .pt-medal+.hicon{position:absolute;right:-5px;bottom:-4px;width:auto;height:auto}
-.ar-av .pt-medal+.hicon.lg svg.gi{box-sizing:border-box;width:24px;height:24px;padding:4.5px;border-radius:7px;color:var(--ink);background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:0 0 0 2px var(--glass-opaque)}
+.ar-av .pt-medal+.hicon.lg svg.gi{box-sizing:border-box;width:24px;height:24px;padding:4.5px;border-radius:50%;color:var(--ink);background:var(--k2);box-shadow:0 0 0 2px var(--glass-opaque)}
 .area-info{flex:1}
 .area-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
 .area-top b{font-size:15px}
@@ -1658,13 +1645,13 @@ svg.chart .pt-end{fill:var(--a-allen);stroke:var(--glass-opaque);stroke-width:2.
 .sc .rn-r>b{min-width:54px}
 .sc-flag{display:grid;place-items:center}
 .sc-flag svg.gi,.sc-b svg.gi{flex:none;width:18px;height:18px;color:var(--k)}
-.sc-flag svg.gi,.sc-b svg.gi,.sc-alert h3>svg.gi{--k:var(--a-scade);--k1:var(--i-scade-1);--k2:var(--i-scade-2)}
+.sc-flag svg.gi,.sc-b svg.gi,.sc-alert h3>svg.gi{--k:var(--a-scade)}
 .sc .bad b{color:var(--late)}
 .sc .bad .rn-bar{--bar:var(--a-scade)}
 .sc .bad .sc-b i{background:var(--a-scade)}
 .sc-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .sc-chip{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r-in);background:var(--field)}
-.sc-chip .ic-tile{--t:36px}
+.sc-chip .ic-sym{--t:32px}
 .sc-chip span{flex:1;min-width:0;line-height:1.3}
 .sc-chip b,.sc-chip small{display:block}
 .sc-chip small{font-size:13.5px;color:var(--muted)}

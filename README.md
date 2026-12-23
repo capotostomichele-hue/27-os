@@ -228,8 +228,10 @@ none: it is harmless.
 
 ## Credits
 
-- Icons: [Phosphor Icons](https://phosphoricons.com), MIT, and [game-icons.net](https://game-icons.net) by Lorc and Delapouite,
-  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Details in [`web/icons/README.md`](web/icons/README.md).
+- Icons: [Ionicons](https://ionic.io/ionicons), MIT, with a few from [MingCute](https://github.com/mingcute-design/mingcute-icons), Apache 2.0,
+  [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) and [Phosphor Icons](https://phosphoricons.com), MIT, and
+  [game-icons.net](https://game-icons.net) by Lorc and Delapouite, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Details in
+  [`web/icons/README.md`](web/icons/README.md).
 - The app icon (`mac/icon.js`) and the figure with the muscles (`web/app.js`) are drawn for this project.
 - Pictures of the chapters: public domain and CC0, from Wikimedia Commons, and two drawings made for the app. List in
   [`web/art/README.md`](web/art/README.md).

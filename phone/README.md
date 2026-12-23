@@ -274,7 +274,7 @@ Encrypted JSON, one for each action. `t` is the kind, `at` the instant.
 
 ## Credits and licence
 
-The icons in `phone/web/icon-data.js` are from [Phosphor](https://phosphoricons.com), MIT licence
-(`web/icons/LICENSE-phosphor.txt`). The names and muscles of the exercises come from the data of
+The icons in `phone/web/icon-data.js` come from the free sets listed in [`web/icons/README.md`](../web/icons/README.md).
+The names and muscles of the exercises come from the data of
 [free-exercise-db](https://github.com/yuhonas/free-exercise-db), Unlicense. The rest has the licence of the project, in the main
 folder.

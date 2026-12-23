@@ -30,7 +30,6 @@
   --r: 22px;
   --r-in: 14px;
   --r-sm: 10px;
-  --tr: .27; /* radius of the square icons, as a part of the side: same as on the Mac */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --num: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; /* large numbers */
   --ease: cubic-bezier(.32,.72,0,1);
@@ -49,29 +48,7 @@
   --t-allen: #4be07a;
   --t-pasto: #ffd23f;
   --t-routine: #aeb4c0;
-  /* square icons: white symbol over two shades, from top to bottom (white is at least 3:1 on the middle one) */
-  --i-sonno-1: #8e8cff;
-  --i-sonno-2: #5e5ce6;
-  --i-fare-1: #f0901e;
-  --i-fare-2: #cf6200;
-  --i-gente-1: #ff6b9d;
-  --i-gente-2: #ff2d78;
-  --i-meta-1: #27b5ad;
-  --i-meta-2: #0a7f90;
-  --i-scade-1: #ff7a70;
-  --i-scade-2: #f0382b;
-  --i-studio-1: #4da6ff;
-  --i-studio-2: #0a6cff;
-  --i-allen-1: #34b95f;
-  --i-allen-2: #15843a;
-  --i-pasto-1: #dc9b00;
-  --i-pasto-2: #b07000;
-  --i-progetto-1: #fa8a4e;
-  --i-progetto-2: #dc4f1c;
-  --i-gioco-1: #c987ff;
-  --i-gioco-2: #9b3fe8;
-  --i-imp-1: #a7adb8;
-  --i-imp-2: #6b7280;
+  --on: #34b95f; /* a switch that is on, same as on the Mac */
   /* the sky: twelve stops, the same as in sky.js. JavaScript only writes --sky-top, --sky-mid and --sky-bot */
   --sky-notte-1: #0b1426;
   --sky-notte-2: #13213a;
@@ -99,7 +76,7 @@
 }
 /* the continuous corners of iOS start earlier than round ones: for the same look the radius is multiplied by 1.53 */
 @supports (corner-shape: superellipse(1.7)) {
-  :root { --r: 34px; --r-in: 21px; --r-sm: 15px; --tr: .41; }
+  :root { --r: 34px; --r-in: 21px; --r-sm: 15px; }
 }
 /* at night, and in the workout screen, which is always dark */
 html[data-sky="notte"], #gym { --field: var(--field-notte); }
@@ -171,7 +148,7 @@ svg.gi { fill: currentColor; stroke: none; }
 .sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; margin: 0 0 6px; font-size: 16px; font-weight: 600; }
 .sec-h > span:first-child { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .sec-h .n { color: var(--muted); font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
-:is(.sec-h, .notify, .glass-sw .row, .br-t) svg.gi { width: 28px; height: 28px; padding: 5px; border-radius: calc(28px * var(--tr)); corner-shape: superellipse(1.7); background: linear-gradient(180deg, var(--k1, var(--i-imp-1)), var(--k2, var(--i-imp-2))); color: var(--ink); box-shadow: var(--edge); }
+:is(.sec-h, .notify, .glass-sw .row, .br-t) svg.gi { width: 28px; height: 28px; padding: 1px; color: var(--k, var(--muted)); }
 
 /* list rows: at least 48 px; the separator starts where the text starts (--in) and the last row has none */
 .row { --in: 0px; position: relative; isolation: isolate; display: flex; align-items: center; gap: 0 12px; width: 100%; min-height: 48px; text-align: left; }
@@ -239,7 +216,7 @@ option { background: var(--glass-opaque); color: var(--ink); }
 .sw { position: relative; flex: none; width: 64px; height: 44px; }
 .sw::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 28px; border-radius: 14px; background: var(--track); transition: background-color .2s; }
 .sw::after { content: ""; position: absolute; left: 2px; top: 10px; width: 38px; height: 24px; border-radius: 12px; background: var(--ink); transition: transform .35s var(--ease); }
-.sw[aria-checked="true"]::before { background: var(--i-allen-1); }
+.sw[aria-checked="true"]::before { background: var(--on); }
 .sw[aria-checked="true"]::after { transform: translateX(22px); }
 
 /* line of the day */
@@ -495,7 +472,7 @@ html.gym-on, html.gym-on body { overflow: hidden; }
 .g-plans.big { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .g-plans.big .pill { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; min-height: 142px; padding: 16px; font-size: 20px; text-align: left; white-space: normal; }
 .g-plans.big .pill::before { inset: 0; border-radius: var(--r); corner-shape: superellipse(1.7); background: var(--glass-opaque); color: var(--ink); box-shadow: var(--edge); }
-.g-plans.big .pill svg.gi { width: 56px; height: 56px; margin-bottom: auto; padding: 10px; border-radius: calc(56px * var(--tr)); corner-shape: superellipse(1.7); background: linear-gradient(180deg, var(--i-allen-1), var(--i-allen-2)); color: var(--ink); box-shadow: var(--edge); }
+.g-plans.big .pill svg.gi { width: 52px; height: 52px; margin: 0 0 auto -2px; color: var(--a-allen); }
 .g-plans.big .g-ph { margin-bottom: auto; }
 .g-wide { width: 100%; min-height: 50px; margin-top: 10px; font-size: 16px; }
 /* an exercise */
@@ -675,18 +652,18 @@ textarea.g-text { padding: 10px 14px; border-radius: 16px; resize: none; }
 :is(.gear, .dock-add, .g-ok, .send):active { transform: scale(.92); }
 .g-strip:active, .g-plans.big .pill:active { transform: scale(.98); transition-duration: .1s; }
 
-/* icons (Phosphor): --k colours the symbol inside the rows, --k1 and --k2 the square */
-.gi-sonno, .gi-sera, .gi-schermi, .gi-trofeo-diamante, .gi-iphone { --k: var(--a-sonno); --k1: var(--i-sonno-1); --k2: var(--i-sonno-2); }
-.gi-giornata-piena, .gi-calendario, .gi-fare, .gi-cronometro, .gi-kcal, .gi-campanella, .gi-serie { --k: var(--a-fare); --k1: var(--i-fare-1); --k2: var(--i-fare-2); }
-.gi-persone, .gi-persona, .gi-umore, .gi-compleanno, .gi-hp, .gi-area-corpo, .gi-mobilita, .gi-passi { --k: var(--a-gente); --k1: var(--i-gente-1); --k2: var(--i-gente-2); }
-.gi-obiettivi, .gi-andamento, .gi-area-disciplina, .gi-medaglia, .gi-trofeo, .gi-livello, .gi-evitare, .gi-umore-5 { --k: var(--a-meta); --k1: var(--i-meta-1); --k2: var(--i-meta-2); }
-.gi-scadenze, .gi-documento, .gi-umore-1 { --k: var(--a-scade); --k1: var(--i-scade-1); --k2: var(--i-scade-2); }
-.gi-studio, .gi-lettura, .gi-esami, .gi-lingua, .gi-area-mente, .gi-acqua, .gi-posta, .gi-info, .gi-collega { --k: var(--a-studio); --k1: var(--i-studio-1); --k2: var(--i-studio-2); }
-.gi-palestra, .gi-corsa, .gi-area-forza, .gi-peso, .gi-girovita, .gi-integratori, .gi-umore-4 { --k: var(--a-allen); --k1: var(--i-allen-1); --k2: var(--i-allen-2); }
-.gi-nutrizione, .gi-pasto-colazione, .gi-pasto-pranzo, .gi-pasto-cena, .gi-pasto-spuntini, .gi-proteine, .gi-xp, .gi-umore-3 { --k: var(--a-pasto); --k1: var(--i-pasto-1); --k2: var(--i-pasto-2); }
-.gi-viaggio, .gi-vacanza, .gi-aereo, .gi-umore-2 { --k: var(--a-progetto); --k1: var(--i-progetto-1); --k2: var(--i-progetto-2); }
-.gi-personaggio, .gi-corona, .gi-diario, .gi-nota, .gi-scudo, .gi-suono, .gi-muto { --k: var(--a-gioco); --k1: var(--i-gioco-1); --k2: var(--i-gioco-2); }
-.gi-impostazioni, .gi-copie { --k: var(--t-routine); --k1: var(--i-imp-1); --k2: var(--i-imp-2); }
+/* icons: --k is the colour of the area of each one, same as on the Mac */
+.gi-sonno, .gi-sera, .gi-schermi, .gi-trofeo-diamante, .gi-iphone { --k: var(--a-sonno); }
+.gi-giornata-piena, .gi-calendario, .gi-fare, .gi-cronometro, .gi-kcal, .gi-campanella, .gi-serie { --k: var(--a-fare); }
+.gi-persone, .gi-persona, .gi-umore, .gi-compleanno, .gi-hp, .gi-area-corpo, .gi-mobilita, .gi-passi { --k: var(--a-gente); }
+.gi-obiettivi, .gi-andamento, .gi-area-disciplina, .gi-medaglia, .gi-trofeo, .gi-livello, .gi-evitare, .gi-umore-5 { --k: var(--a-meta); }
+.gi-scadenze, .gi-documento, .gi-umore-1 { --k: var(--a-scade); }
+.gi-studio, .gi-lettura, .gi-esami, .gi-lingua, .gi-area-mente, .gi-acqua, .gi-posta, .gi-info, .gi-collega { --k: var(--a-studio); }
+.gi-palestra, .gi-corsa, .gi-area-forza, .gi-peso, .gi-girovita, .gi-integratori, .gi-umore-4 { --k: var(--a-allen); }
+.gi-nutrizione, .gi-pasto-colazione, .gi-pasto-pranzo, .gi-pasto-cena, .gi-pasto-spuntini, .gi-proteine, .gi-xp, .gi-umore-3 { --k: var(--a-pasto); }
+.gi-viaggio, .gi-vacanza, .gi-aereo, .gi-umore-2 { --k: var(--a-progetto); }
+.gi-personaggio, .gi-corona, .gi-diario, .gi-nota, .gi-scudo, .gi-suono, .gi-muto { --k: var(--a-gioco); }
+.gi-impostazioni, .gi-copie { --k: var(--t-routine); }
 /* colour of a section, for ticks and bars */
 #v-oggi-fare, #sec-todo { --k: var(--a-fare); }
 #sec-focus, #sec-study, #sec-exams { --k: var(--a-studio); }

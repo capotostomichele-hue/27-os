@@ -39,15 +39,15 @@ test('a colour or a size with the same name has the same value on the Mac and on
     return out;
   };
   const mac = root(css('web/styles.css')), phone = root(css('phone/web/styles.css')), both = Object.keys(phone).filter(k => k in mac && k !== '--bg');
-  assert.ok(both.length >= 70);
+  assert.ok(both.length >= 55);
   both.forEach(k => assert.equal(phone[k], mac[k].replace(/var\(--hair\)/g, mac['--hair']), k));
 });
 
-test('an icon has the same colours on the Mac and on the phone', () => {
+test('an icon has the same colour on the Mac and on the phone', () => {
   const map = s => {
     const out = {};
-    [...s.matchAll(/([^{}]+)\{\s*--k:\s*var\((--[\w-]+)\);\s*--k1:\s*var\((--[\w-]+)\);\s*--k2:\s*var\((--[\w-]+)\);?\s*\}/g)].forEach(m =>
-      m[1].split(',').forEach(x => { const k = /^\.gi-([\w-]+)$/.exec(x.trim()); if (k) out[k[1]] = m.slice(2, 5).join(' '); }));
+    [...s.matchAll(/([^{}]+)\{\s*--k:\s*var\((--[\w-]+)\);?\s*(?:--k2:[^}]*)?\}/g)].forEach(m =>
+      m[1].split(',').forEach(x => { const k = /^\.gi-([\w-]+)$/.exec(x.trim()); if (k) out[k[1]] = m[2]; }));
     return out;
   };
   const mac = map(css('web/styles.css')), phone = map(css('phone/web/styles.css'));
@@ -60,6 +60,20 @@ test('icon-data.js is built from web/icons, and every default habit has its icon
   assert.deepEqual(Object.keys(data).sort(), files);
   AB.defaultHabits().forEach(h => assert.ok(data[h.icon] || data[h.id], h.id));
   AB.AREA_IDS.forEach(a => assert.ok(data['area-' + a], a));
+});
+
+test('every icon comes from a known set, with its licence next to it, and is made of filled shapes', () => {
+  const data = web('icon-data'), sets = [...read('tools/icons.py').matchAll(/^(?:IONICONS|MINGCUTE|FLUENT|PHOSPHOR) = \{([\s\S]*?)\}$/gm)];
+  assert.equal(sets.length, 4);
+  const from = sets.flatMap(m => [...m[1].matchAll(/'([a-z0-9-]+)': '[\w/-]+'/g)].map(x => x[1]));
+  assert.deepEqual(from.sort(), Object.keys(data).filter(k => !/^cap-|^trofeo-alloro$/.test(k)).sort());
+  ['ionicons', 'mingcute', 'fluent', 'phosphor', 'game-icons'].forEach(s => assert.ok(fs.existsSync(path.join(ROOT, 'web', 'icons', 'LICENSE-' + s + '.txt')), s));
+  Object.keys(data).forEach(k => assert.ok(!/stroke/.test(data[k].body), k + ': a stroke would not take the colour inside a medal'));
+});
+
+test('the icons are bare symbols: no background behind them', () => {
+  const heads = [[css('web/styles.css'), /\.ic\.ic-sym,\.tab svg\.gi,[^{]*\{([^}]*)\}/], [css('phone/web/styles.css'), /:is\(\.sec-h, \.notify, \.glass-sw \.row, \.br-t\) svg\.gi \{([^}]*)\}/]];
+  heads.forEach(([s, rule]) => { const body = rule.exec(s)[1]; assert.match(body, /color:\s*var\(--k,/); assert.ok(!/background|box-shadow|border-radius/.test(body), body); });
 });
 
 test('every script of the page exists, and its functions are all there', () => {

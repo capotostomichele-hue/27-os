@@ -1,6 +1,6 @@
 // Service worker of the 27 OS phone app: files and last briefing available offline, and Web Push notices.
 // Change VERSION at every release: phones that already have the app replace their copy of the files.
-const VERSION = '1';
+const VERSION = '2';
 const CACHE_SHELL = 'os27-shell-' + VERSION;
 const CACHE_DATA = 'os27-data';
 const CACHE_PHOTOS = 'os27-photos-1';

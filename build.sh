@@ -56,6 +56,7 @@ missing=()
 for f in web/index.html web/styles.css web/config.js web/host.js web/logic.js web/app.js web/game.js web/heroes.js web/icons.js web/icon-data.js \
          web/food.js web/food-ui.js web/foods.json web/foods-it.js web/qr.js web/phone-crypto.js web/sky.js \
          web/gym.js web/gym-catalog.js web/run.js web/brain.js web/gaps.js web/mail.js web/ask.js web/patterns.js web/phrase.js web/motion.js \
+         web/icona.png web/icons/LICENSE-ionicons.txt web/icons/LICENSE-mingcute.txt web/icons/LICENSE-fluent.txt \
          web/icons/LICENSE-phosphor.txt web/icons/LICENSE-game-icons.txt mac/AppIcon.icns mac/main.swift; do
   [[ -s "$f" ]] || missing+=("$f")
 done

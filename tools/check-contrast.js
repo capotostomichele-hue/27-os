@@ -12,8 +12,8 @@
 // - Text with the class on-sky has no glass behind: it is tried on the sky, from the top to 30% of its height.
 // - rgba(), color-mix(... p%, transparent) and opacity are blended with what is behind. A variable that is defined again
 //   outside :root is tried with each of its values.
-// - Fills: the colours --t-* and --a-* on the glass, the white symbol on the icon tiles (--i-<area>-1 and -2), and --ink
-//   around --red.
+// - Fills: the colours --t-* and --a-* on the glass, the white symbol on the full colour of each area (--i-<area>, behind the
+//   badges), and --ink around --red.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -255,9 +255,9 @@ function check(css) {
       });
     });
   }
-  Object.keys(vars).forEach(k => {
-    const n = /^i-([a-z]+)-1$/.exec(k), a = n && rgbaOf(vars[k]), b = n && vars['i-' + n[1] + '-2'] && rgbaOf(vars['i-' + n[1] + '-2']), ink = vars.ink && rgbaOf(vars.ink);
-    if (a && b && ink) addFill('--ink (simbolo)', ink.hex, { name: 'riquadro --i-' + n[1], hex: blend(a.hex, .5, b.hex) });
+  Object.keys(vars).filter(k => /^i-[a-z]+$/.test(k)).forEach(k => {
+    const c = rgbaOf(vars[k]), ink = vars.ink && rgbaOf(vars.ink);
+    if (c && ink) addFill('--ink (simbolo)', ink.hex, { name: 'fondo --' + k, hex: c.hex });
   });
   if (S.glass.length) {
     Object.keys(vars).filter(k => /^[at]-/.test(k)).forEach(k => {

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Makes every icon again from mac/icon.js: mac/AppIcon.icns and phone/web/icons. The files are in the repository, so this is
+# Makes every icon again from mac/icon.js: mac/AppIcon.icns, web/icona.png and phone/web/icons. The files are in the repository, so this is
 # needed only after changing the drawing. Needs node and Google Chrome, which turns the SVG into a PNG.
 #
 #   tools/make-icons.sh
@@ -27,5 +27,6 @@ iconutil -c icns -o mac/AppIcon.icns "$SET"
 for f in icon-180:180 icon-192:192 icon-512:512 apple-touch-icon:180; do
   sips -z ${f#*:} ${f#*:} "$TMP/telefono.png" --out "phone/web/icons/${f%:*}.png" >/dev/null
 done
+sips -z 96 96 "$TMP/telefono.png" --out web/icona.png >/dev/null
 sips -z 512 512 "$TMP/maskable.png" --out phone/web/icons/maskable-512.png >/dev/null
-echo "OK: mac/AppIcon.icns e phone/web/icons"
+echo "OK: mac/AppIcon.icns, web/icona.png e phone/web/icons"
