@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="27 OS">
+<meta name="format-detection" content="telephone=no">
+<title>27 OS</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <p class="date on-sky" id="date"></p>
+    <h1 class="page on-sky" id="title"></h1>
+    <div class="top-do">
+      <div class="switch" id="switch" role="tablist" aria-label="Giorno" hidden>
+        <button type="button" role="tab" data-action="view" data-view="0" aria-selected="true">Oggi</button>
+        <button type="button" role="tab" data-action="view" data-view="1" aria-selected="false">Domani</button>
+      </div>
+      <button type="button" class="gear" id="gear" data-action="settings" aria-label="Impostazioni" hidden></button>
+    </div>
+    <p class="status on-sky" id="status" aria-live="polite"></p>
+  </header>
+  <main id="main"></main>
+</div>
+<!-- a fixed point at the bottom: it shows how far iOS moved the fixed elements after the keyboard (barFit in app.js) -->
+<i id="floor" aria-hidden="true"></i>
+<!-- app.js draws the tabs; the text field takes their place when ＋ is touched -->
+<div class="dock" id="dock">
+  <p class="toast" id="toast" aria-live="polite"></p>
+  <div id="answer" aria-live="polite"></div>
+  <div id="gym-strip"></div>
+  <nav class="dock-bar" id="voci" aria-label="Sezioni" hidden></nav>
+  <form class="capture" id="capture" autocomplete="off" hidden>
+    <input id="capture-text" type="text" name="t" maxlength="2000" placeholder="Scrivi una cosa" enterkeyhint="send"
+      autocapitalize="sentences" aria-label="Scrivi una cosa per il Mac">
+    <button type="submit" class="send" aria-label="Invia">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </button>
+  </form>
+  <button type="button" class="dock-add" id="add" data-action="write" aria-label="Scrivi una cosa per il Mac" aria-expanded="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.8v14.4M4.8 12h14.4"/></svg>
+  </button>
+</div>
+<!-- the workout screen (gym-ui.js) -->
+<div id="gym" role="dialog" aria-modal="true" aria-label="Palestra" data-mo="skip" hidden></div>
+<script src="/sky.js" defer></script>
+<script src="/icon-data.js" defer></script>
+<script src="/gym-photos.js" defer></script>
+<script src="/gym-catalog.js" defer></script>
+<script src="/gym.js" defer></script>
+<script src="/run.js" defer></script>
+<script src="/motion.js" defer></script>
+<script src="/gym-ui.js" defer></script>
+<script src="/ask.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>

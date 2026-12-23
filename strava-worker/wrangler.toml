@@ -1,0 +1,18 @@
+# Cloudflare Worker that reads Strava for 27 OS. This file is a template: setup.sh copies it to wrangler.local.toml (ignored by
+# git) and fills in the id of your KV namespace. Every wrangler command then uses that copy:
+#   npx wrangler@4 deploy --config wrangler.local.toml
+
+name = "os27-strava"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+preview_urls = false
+
+# OAuth tokens, and for 48 hours a copy of the activities already read.
+[[kv_namespaces]]
+binding = "KV"
+id = "KV_NAMESPACE_ID"
+
+# Secrets, set by setup.sh with "wrangler secret put" and never written here:
+#   APP_KEY                                  key that 27 OS sends with every request
+#   STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET   your Strava API app

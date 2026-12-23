@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>27 OS</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="grain" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Vai al contenuto</a>
+<!-- Side bar: ten tabs in groups, icons only below 1100 px. The name of the project tab comes from config.js -->
+<nav class="side" id="side" aria-label="Schede">
+  <div class="brand"><span class="brand-mark" id="brandMark" aria-hidden="true"></span><h1>27 OS</h1></div>
+  <div class="side-g" role="group" aria-labelledby="sg-giorno"><span class="side-lbl" id="sg-giorno">Giorno</span>
+    <button class="tab" data-act="tab" data-tab="oggi" aria-current="page" title="Oggi (1)" aria-label="Oggi">Oggi</button>
+    <button class="tab" data-act="tab" data-tab="agenda" title="Agenda (2)" aria-label="Agenda">Agenda</button>
+    <button class="tab" data-act="tab" data-tab="schermo" title="Schermo (0)" aria-label="Schermo">Schermo</button>
+  </div>
+  <div class="side-g" role="group" aria-labelledby="sg-progetti"><span class="side-lbl" id="sg-progetti">Progetti</span>
+    <button class="tab" data-act="tab" data-tab="universita" title="Università (3)" aria-label="Università">Università</button>
+    <button class="tab" data-act="tab" data-tab="progetto" title="Progetto (4)" aria-label="Progetto">Progetto</button>
+  </div>
+  <div class="side-g" role="group" aria-labelledby="sg-corpo"><span class="side-lbl" id="sg-corpo">Corpo</span>
+    <button class="tab" data-act="tab" data-tab="allenamento" title="Allenamento (5)" aria-label="Allenamento">Allenamento</button>
+    <button class="tab" data-act="tab" data-tab="nutrizione" title="Nutrizione (6)" aria-label="Nutrizione">Nutrizione</button>
+  </div>
+  <div class="side-g" role="group" aria-labelledby="sg-tu"><span class="side-lbl" id="sg-tu">Tu</span>
+    <button class="tab" data-act="tab" data-tab="andamento" title="Andamento (7)" aria-label="Andamento">Andamento</button>
+    <button class="tab" data-act="tab" data-tab="personaggio" title="Personaggio (8)" aria-label="Personaggio">Personaggio</button>
+  </div>
+  <div class="side-g side-end">
+    <button class="tab" data-act="tab" data-tab="impostazioni" title="Impostazioni (9)" aria-label="Impostazioni">Impostazioni</button>
+  </div>
+</nav>
+<header class="hdr">
+  <div class="wrap hdr-inner">
+    <div class="hdr-stat" id="hdrStat" aria-live="polite"></div>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <div id="banner"></div>
+  <div id="hud" class="hud" hidden></div>
+  <section id="view-oggi" class="view" role="region" aria-label="Oggi"></section>
+  <section id="view-agenda" class="view" role="region" aria-label="Agenda" hidden></section>
+  <section id="view-schermo" class="view" role="region" aria-label="Schermo" hidden></section>
+  <section id="view-universita" class="view" role="region" aria-label="Università" hidden></section>
+  <section id="view-progetto" class="view" role="region" aria-label="Progetto" hidden></section>
+  <section id="view-allenamento" class="view" role="region" aria-label="Allenamento" hidden></section>
+  <section id="view-nutrizione" class="view" role="region" aria-label="Nutrizione" hidden></section>
+  <section id="view-andamento" class="view" role="region" aria-label="Andamento" hidden></section>
+  <section id="view-personaggio" class="view" role="region" aria-label="Personaggio" hidden></section>
+  <section id="view-impostazioni" class="view" role="region" aria-label="Impostazioni" hidden></section>
+</main>
+<div id="fx" class="fx" aria-hidden="true"></div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<div id="sheet" class="sheet" hidden></div>
+<div id="focusView" class="fv" hidden role="dialog" aria-modal="true" aria-labelledby="fvTitle"><div class="fv-art" aria-hidden="true" data-art><img src="art/sisifo.jpg" alt=""></div><div id="fvBody" class="fv-body"></div><span id="fvLive" class="sr-only" aria-live="polite"></span></div>
+<div id="overlay" class="overlay" hidden></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script src="config.local.js"></script>
+<script src="config.js"></script>
+<script src="host.js"></script>
+<script src="food.js"></script>
+<script src="foods-it.js"></script>
+<script src="phrase.js"></script>
+<script src="gym-catalog.js"></script>
+<script src="gym.js"></script>
+<script src="run.js"></script>
+<script src="brain.js"></script>
+<script src="gaps.js"></script>
+<script src="mail.js"></script>
+<script src="ask.js"></script>
+<script src="patterns.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+<script src="heroes.js"></script>
+<script src="icon-data.js"></script>
+<script src="icons.js"></script>
+<script src="food-ui.js"></script>
+<script src="qr.js"></script>
+<script src="phone-crypto.js"></script>
+<script src="sky.js"></script>
+<script src="motion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2088 @@
+/* 27 OS sul Mac. Tre piani, sempre distinti: il cielo che segue l'ora → la lastra
+   (le card: calme, senza bordo) → il vetro che galleggia (barra laterale, capsule in alto, fogli, avvisi), l'unico con la
+   sfocatura. Il colore vive nelle icone, negli anelli, nelle barre e in ciò che è scelto. Solo caratteri di sistema.
+   Ordine: 1 token · 2 fondamenta · 3 vetro che galleggia · 4 testa di pagina · 5 lastre e testa di card · 6 righe ·
+   7 comandi · 8 etichette e avvisi · 9 barre, anelli, numeri · 10 grafici e tabelle · 11 fogli e schermate ·
+   poi le schede, una per blocco. */
+:root{
+  color-scheme:dark;
+  /* testo: ≥ 4,5:1 sul vetro sopra ogni fermata del cielo (tools/check-contrast.js). Sopra --fill e --fill2 solo --ink */
+  --ink:#ffffff;
+  --muted:#cdd2dc;
+  --faint:#c6ccd7;
+  --late:#ffb4a8;
+  /* materiali: --glass la lastra, --glass-top il vetro che galleggia (con la sfocatura), --glass-opaque con «opaco» */
+  --glass:rgba(10,16,30,.6);
+  --glass-top:rgba(14,20,36,.74);
+  --glass-opaque:#1b2539;
+  --glass-line:rgba(255,255,255,.10);
+  --glass-hi:rgba(255,255,255,.18);
+  --glass-blur:28px;
+  --rule:rgba(255,255,255,.13);
+  --rule2:rgba(255,255,255,.2);
+  --fill:rgba(255,255,255,.12);
+  --fill2:rgba(255,255,255,.18);
+  --veil:rgba(255,255,255,.04);
+  --field:rgba(0,0,0,.24);
+  --field-notte:rgba(74,80,96,.35); /* di notte la lastra è già quasi nera: il campo è più chiaro, non più scuro */
+  --track:rgba(255,255,255,.14);
+  --hollow:rgba(255,255,255,.45);
+  --off:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 4px,rgba(255,255,255,.06) 4px 8px);
+  /* orlo di luce da mezzo pixel e ombra morbida: mai un bordo disegnato */
+  --hair:.5px;
+  --edge:inset 0 0 0 var(--hair) var(--glass-line),inset 0 var(--hair) 0 var(--glass-hi);
+  --plate:var(--edge),0 10px 30px rgba(0,0,0,.12);
+  --float:var(--edge),0 10px 36px rgba(0,0,0,.28);
+  /* forme: lastra, elemento interno, piccolo; il resto sono capsule */
+  --r:22px;
+  --r-in:14px;
+  --r-sm:10px;
+  --tr:.27; /* raggio delle icone a riquadro, in parti del lato: uguale sul telefono */
+  --side-w:212px;
+  --hdr-w:0px;
+  /* caratteri: --num per i numeri in evidenza (arrotondati, peso 600) */
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  --num:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 5l7 7-7 7'/%3E%3C/g%3E%3C/svg%3E");
+  --check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1426' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E"); /* la spunta scura dentro un cerchio pieno, uguale sul telefono */
+  --mo:1;
+  /* un colore per area: anelli, barre e simboli dentro le righe (≥ 3:1 sul vetro), mai il testo */
+  --a-sonno:#a5a3ff;
+  --a-fare:#ffb02e;
+  --a-gente:#ff8fb3;
+  --a-meta:#4fdccf;
+  --a-scade:#ff9384;
+  --a-studio:#64b5ff;
+  --a-allen:#4be07a;
+  --a-pasto:#ffd23f;
+  --a-progetto:#ffa062;
+  --a-gioco:#cf9bff;
+  /* icone a riquadro: simbolo bianco su due tinte dall'alto in basso (bianco ≥ 3:1 sulla tinta di mezzo) */
+  --i-sonno-1:#8e8cff;
+  --i-sonno-2:#5e5ce6;
+  --i-fare-1:#f0901e;
+  --i-fare-2:#cf6200;
+  --i-gente-1:#ff6b9d;
+  --i-gente-2:#ff2d78;
+  --i-meta-1:#27b5ad;
+  --i-meta-2:#0a7f90;
+  --i-scade-1:#ff7a70;
+  --i-scade-2:#f0382b;
+  --i-studio-1:#4da6ff;
+  --i-studio-2:#0a6cff;
+  --i-allen-1:#34b95f;
+  --i-allen-2:#15843a;
+  --i-pasto-1:#dc9b00;
+  --i-pasto-2:#b07000;
+  --i-progetto-1:#fa8a4e;
+  --i-progetto-2:#dc4f1c;
+  --i-gioco-1:#c987ff;
+  --i-gioco-2:#9b3fe8;
+  --i-imp-1:#a7adb8;
+  --i-imp-2:#6b7280;
+  /* tinte della linea del giorno e dei grafici (riempimenti ≥ 3:1): --t-segno è il rosso di «obiettivo raggiunto» */
+  --t-studio:#64b5ff;
+  --t-allen:#4be07a;
+  --t-pasto:#ffd23f;
+  --t-routine:#aeb4c0;
+  --t-segno:#ff746b;
+  --loss:#c6ccd7;
+  /* superfici scure del Focus e delle immagini; --bg è anche il testo sopra un pieno chiaro */
+  --bg:#0a0a0a;
+  --bg2:#101010;
+  --panel:#141414;
+  --panel2:#181818;
+  --panel3:#1e1e1e;
+  /* le aree delle abitudini e la tinta della scheda aperta (--accent): solo riempimenti e icone */
+  --forza:var(--a-allen);
+  --mente:var(--a-studio);
+  --disciplina:var(--a-meta);
+  --corpo:var(--a-gente);
+  --none:var(--a-fare);
+  --ac:var(--a-fare);
+  --accent:var(--a-fare);
+  --strava:var(--a-progetto);
+  --garmin:var(--a-sonno);
+  --diario:var(--a-pasto);
+  --kcal:var(--a-fare);
+  --prot:var(--a-pasto);
+  /* le dodici fermate del cielo, dall'alto in basso (uguali a web/sky.js). JS scrive solo --sky-top/--sky-mid/--sky-bot
+     su <html>; prima del primo tick il cielo è la notte, come la finestra del Mac */
+  --sky-notte-1:#0b1426;
+  --sky-notte-2:#13213a;
+  --sky-notte-3:#1d2f4d;
+  --sky-alba-1:#26335a;
+  --sky-alba-2:#6b5a7e;
+  --sky-alba-3:#c98e6e;
+  --sky-giorno-1:#2f5f93;
+  --sky-giorno-2:#5b87b5;
+  --sky-giorno-3:#8fb0cf;
+  --sky-tramonto-1:#24325a;
+  --sky-tramonto-2:#8a4f6e;
+  --sky-tramonto-3:#d08658;
+  --sky-top:var(--sky-notte-1);
+  --sky-mid:var(--sky-notte-2);
+  --sky-bot:var(--sky-notte-3);
+}
+/* angolo continuo di Apple, uguale sul telefono: comincia prima di un arco, quindi per sembrare 22 px il raggio è 34 (22 × 1,53) */
+@supports (corner-shape:superellipse(1.7)){:root{--r:34px;--tr:.41}}
+/* sugli schermi non Retina mezzo pixel sparisce */
+@media (max-resolution:1.5dppx){:root{--hair:1px}}
+/* Aumenta contrasto: orli e linee più netti (il vetro è già opaco) */
+@media (prefers-contrast:more){:root{--glass-line:rgba(255,255,255,.4);--glass-hi:rgba(255,255,255,.4);--rule:rgba(255,255,255,.34);--hollow:rgba(255,255,255,.8);--hair:1px}}
+html[data-sky=notte]{--field:var(--field-notte)}
+
+/* ---------- 2. Fondamenta ---------- */
+*{box-sizing:border-box;min-width:0}
+/* html prende il blu del cielo (niente nero all'avvio e nel rimbalzo dello scorrimento), body è trasparente
+   (altrimenti il cielo con z-index -1 finirebbe sotto il suo fondo) */
+html{background:var(--sky-mid)}
+body{
+  margin:0;
+  min-height:100vh;
+  padding-left:calc(var(--side-w) + 10px);
+  background:transparent;
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:15px;
+  font-weight:400;
+  line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:clip;
+}
+/* il cielo, un gradiente fisso dietro la pagina; JS cambia solo le tre variabili */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--sky-top),var(--sky-mid) 55%,var(--sky-bot))}
+/* opaco (Riduci trasparenza, Aumenta contrasto, la media query o l'interruttore): il vetro diventa pieno, niente
+   sfocatura, il cielo resta */
+html.opaco{--glass:var(--glass-opaque);--glass-top:var(--glass-opaque)}
+html.opaco .side,html.opaco .hdr-stat,html.opaco .toast,html.opaco .sheet-card{backdrop-filter:none;-webkit-backdrop-filter:none}
+h1,h2,h3,h4{margin:0;font-family:var(--font);letter-spacing:0;color:var(--ink)}
+h1{font-size:17px;line-height:1.2;font-weight:700}
+h2{font-size:22px;line-height:1.2;font-weight:700}
+h3{font-size:15px;line-height:1.3;font-weight:600}
+h4{font-size:15px;line-height:1.3;font-weight:600}
+b,strong{font-weight:600}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+code{font-size:12.5px;background:var(--field);padding:2px 6px;border-radius:6px}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.gain,.gold-txt{color:var(--ink)}
+.loss{color:var(--loss)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:24px;padding-right:24px}
+main{padding-top:12px;padding-bottom:72px}
+main:focus{outline:none}
+[hidden]{display:none !important}
+[data-area=forza]{--ac:var(--forza)}
+[data-area=mente]{--ac:var(--mente)}
+[data-area=disciplina]{--ac:var(--disciplina)}
+[data-area=corpo]{--ac:var(--corpo)}
+[data-area=none]{--ac:var(--none)}
+/* il fuoco da tastiera si vede sempre; nei campi è un alone attaccato al bordo */
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.skip-link{position:absolute;left:-999px;top:12px;z-index:200;padding:8px 16px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+.skip-link:focus{left:12px}
+.sr-only,.gy-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* icone del set: piene, prendono il colore del testo */
+.ic{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px}
+svg.gi{overflow:visible}
+/* dentro una pagina l'icona ha la tinta della sua area (--k); nei bottoni segue il testo, nei riquadri è bianca */
+:where(.view,.sheet,.toast) svg.gi{color:var(--k,currentColor)}
+:where(.view,.sheet,.toast) .btn svg.gi{color:inherit}
+.ic.glyph,.ic.mood-n{display:inline-grid;place-items:center;container-type:size;font-style:normal;line-height:1}
+/* i comandi (frecce, spunta, ×, +…) sono tratti con le punte tonde, come i simboli di sistema: una maschera sul carattere
+   di icons.js */
+.ic.glyph b{display:none}
+.ic.glyph::before,.more::after,.o-h .o-go::after{content:"";background:currentColor;-webkit-mask:var(--g,var(--chev)) center/contain no-repeat;mask:var(--g,var(--chev)) center/contain no-repeat}
+.ic.glyph::before{width:100%;height:100%}
+.g-chevL{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.5 5l-7 7 7 7'/%3E%3C/g%3E%3C/svg%3E")}
+.g-chevR{--g:var(--chev)}
+.g-check{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.8 12.9l4.9 4.8L19.2 6.8'/%3E%3C/g%3E%3C/svg%3E")}
+.g-x,.g-trash{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8'/%3E%3C/g%3E%3C/svg%3E")}
+.g-plus{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4.8v14.4M4.8 12h14.4'/%3E%3C/g%3E%3C/svg%3E")}
+.g-search{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.6' cy='10.6' r='6.4'/%3E%3Cpath d='M15.4 15.4l4.8 4.8'/%3E%3C/g%3E%3C/svg%3E")}
+.g-up{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/g%3E%3C/svg%3E")}
+.g-down{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/g%3E%3C/svg%3E")}
+.g-play{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='black' d='M8 5.6v12.8L18.6 12z'/%3E%3C/g%3E%3C/svg%3E")}
+.g-stop{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='black' d='M7 7h10v10H7z'/%3E%3C/g%3E%3C/svg%3E")}
+.g-pause{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.4 6.4v11.2M15.6 6.4v11.2'/%3E%3C/g%3E%3C/svg%3E")}
+.g-skip{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 18v-3.4a5 5 0 0 1 5-5h8M14 4.8l4.8 4.8-4.8 4.8'/%3E%3C/g%3E%3C/svg%3E")}
+.g-download{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.6v11M7.8 10.6l4.2 4.2 4.2-4.2M5 14v4a2.4 2.4 0 0 0 2.4 2.4h9.2A2.4 2.4 0 0 0 19 18v-4'/%3E%3C/g%3E%3C/svg%3E")}
+.g-upload{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 14.8v-11M7.8 7.8L12 3.6l4.2 4.2M5 14v4a2.4 2.4 0 0 0 2.4 2.4h9.2A2.4 2.4 0 0 0 19 18v-4'/%3E%3C/g%3E%3C/svg%3E")}
+.g-alert{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7.4v5.4M12 16.4v.1'/%3E%3Ccircle cx='12' cy='12' r='9.6'/%3E%3C/g%3E%3C/svg%3E")}
+.g-lock{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='black' d='M7 11.4h10v7.2H7z'/%3E%3Cpath d='M8.4 11V8a3.6 3.6 0 0 1 7.2 0v3'/%3E%3C/g%3E%3C/svg%3E")}
+.g-refresh{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12a7 7 0 1 1-2.4-5.3M19 3.6v4.2h-4.2'/%3E%3C/g%3E%3C/svg%3E")}
+.g-restore{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12a7 7 0 1 0 2.4-5.3M5 3.6v4.2h4.2'/%3E%3C/g%3E%3C/svg%3E")}
+.g-copy{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.8' y='8.8' width='11' height='11' rx='2.8'/%3E%3Cpath d='M4.4 14.4V7.2a2.8 2.8 0 0 1 2.8-2.8h7.2'/%3E%3C/g%3E%3C/svg%3E")}
+.g-expand{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.6 10.4L19.4 4.6M14 4.6h5.4V10M10.4 13.6l-5.8 5.8M4.6 14v5.4H10'/%3E%3C/g%3E%3C/svg%3E")}
+.ic.mood-n b{font-size:80cqh;font-weight:600;font-family:var(--num)}
+.ic.mood-n svg.gi{width:100%;height:100%}
+
+/* ---------- 3. Vetro che galleggia: barra laterale, capsule in alto, avvisi, fogli. Al massimo quattro per schermata ---------- */
+.side,.hdr-stat,.toast,.sheet-card{background:var(--glass-top);backdrop-filter:blur(var(--glass-blur)) saturate(180%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(180%);box-shadow:var(--float)}
+/* barra laterale sospesa a 10 px dai bordi, con le schede in gruppi; nell'app Mac i semafori stanno nel suo angolo */
+.side{position:fixed;top:10px;left:10px;bottom:10px;z-index:31;width:var(--side-w);display:flex;flex-direction:column;gap:12px;padding:12px 10px;
+  border-radius:var(--r);corner-shape:superellipse(1.7);overflow-y:auto;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}
+/* i semafori (mac/main.swift, barra vuota alta 52 px): centri a 26 px dall'alto, da 19 a 79 px da sinistra. Il Focus copre la
+   finestra ma non loro: la sua testa comincia accanto */
+html.native .side{padding-top:42px}
+html.native .fv-body{padding-top:9px}
+html.native .fv-top{padding-left:64px}
+.brand{display:flex;align-items:center;gap:10px}
+.side .brand{padding:2px 8px 4px}
+.brand-mark{flex:none;width:26px;height:26px;border-radius:calc(26px*var(--tr));corner-shape:superellipse(1.7);display:grid;place-items:center;color:var(--ink);background:var(--fill2);box-shadow:var(--edge)}
+.brand-mark .ic,.brand-mark .gi{width:17px;height:17px}
+.brand h1{letter-spacing:-.01em}
+.side-g{display:flex;flex-direction:column;gap:1px}
+.side-lbl{padding:0 8px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.side-end{margin-top:auto}
+.tab{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:4px 8px;border:0;border-radius:12px;background:transparent;color:var(--ink);
+  font-size:15px;font-weight:400;text-align:left;white-space:nowrap;cursor:pointer;transition:background-color .2s}
+.tab-name{overflow:hidden;text-overflow:ellipsis}
+.tab:hover{background:var(--veil)}
+.tab:active svg.gi{transform:scale(.94)}
+.tab[aria-current=page]{background:var(--fill2);font-weight:600}
+.tab:focus-visible{outline-offset:-2px}
+.tab svg.gi{transition:transform .1s}
+/* pallino: oggi troppo tempo davanti allo schermo */
+.tab.warn::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border-radius:50%;background:var(--a-scade)}
+/* la tinta della scheda nella sua testa: solo riempimenti e icone, mai testo */
+[data-ac=studio]{--tab-ac:var(--a-studio)}
+[data-ac=allen]{--tab-ac:var(--a-allen)}
+[data-ac=pasto]{--tab-ac:var(--a-pasto)}
+[data-ac=ink]{--tab-ac:var(--ink)}
+@media (max-width:1099px){
+  :root{--side-w:60px}
+  .side{align-items:center;padding-left:8px;padding-right:8px}
+  .side .brand{padding:0 0 2px}
+  .side .brand h1,.side-lbl,.tab-name{display:none}
+  .side-g{width:100%;gap:2px}
+  .side-g+.side-g:not(.side-end){padding-top:10px;background:linear-gradient(var(--rule),var(--rule)) 50% 0/24px var(--hair) no-repeat}
+  .tab{justify-content:center;min-height:38px;padding:5px 0}
+  .tab.warn::after{position:absolute;top:4px;right:4px;margin:0;box-shadow:0 0 0 2px var(--glass-opaque)}
+  /* i tre semafori sono larghi 60 px: il pannello di sole icone si allarga quanto basta per tenerli dentro */
+  html.native{--side-w:78px}
+  .wrap{padding-left:20px;padding-right:20px}
+}
+@media (max-height:660px){.side{gap:8px}.tab{min-height:30px}.side .brand{padding-bottom:0}}
+/* in alto niente fascia: solo una capsula a destra. Mentre si scorre il contenuto sfuma nel cielo sotto il bordo alto:
+   lo stesso gradiente della pagina, senza linea (classe .scrolled da app.js) */
+.hdr{position:fixed;top:0;left:0;right:0;z-index:30;padding-left:calc(var(--side-w) + 10px);pointer-events:none}
+.hdr::before{content:"";position:absolute;top:0;left:0;right:0;height:80px;opacity:0;transition:opacity .2s;background:linear-gradient(180deg,var(--sky-top),var(--sky-mid) 55vh);
+  -webkit-mask-image:linear-gradient(black 45%,transparent);mask-image:linear-gradient(black 45%,transparent)}
+html.scrolled .hdr::before{opacity:1}
+.hdr-inner{position:relative;display:flex;justify-content:flex-end;padding-top:12px}
+.hdr-stat{display:flex;align-items:center;height:36px;padding:0 6px;border-radius:99px;white-space:nowrap;pointer-events:auto}
+.hdr-stat:empty{display:none}
+.hs{display:inline-flex;align-items:center;gap:5px;padding:0 8px;font-size:15px}
+.hs b{font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums}
+.hs .ic{width:17px;height:17px;color:var(--k,var(--muted))}
+.hs-lv{gap:6px;padding-left:4px}
+.hs-lv .lvcrest{display:block}
+.hs-err .ic{color:var(--late)}
+/* cronometro acceso: tempo (apre il Focus) e «Ferma»; in pausa senza pallino rosso. Nella finestra piccola prende il posto di livello e
+   serie: la data accanto resta intera */
+@media (max-width:899px){.hdr-stat:has(.timer-pill) .hs:not(.hs-err){display:none}}
+.timer-pill{display:inline-flex;align-items:center;gap:8px;height:28px;margin-right:2px;padding:0 3px 0 11px;border-radius:99px;background:var(--fill2);font-weight:600;font-variant-numeric:tabular-nums}
+.timer-pill .ic{width:16px;height:16px;color:var(--k,var(--ink))}
+.tp-time,.tp-stop{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer}
+.tp-time{display:inline-flex;align-items:center;gap:6px}
+.tp-stop{height:22px;padding:0 10px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13px}
+.rec{flex:none;width:8px;height:8px;border-radius:50%;background:var(--t-segno);animation:rec 1.2s ease-in-out infinite}
+@keyframes rec{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ---------- 4. Testa di pagina, direttamente sul cielo ---------- */
+/* on-sky: l'unico testo che può stare senza lastra. Solo --ink e solo nel primo 30% della finestra: lo misurano
+   tools/check-contrast.js (bianco contro il cielo dalla cima al 30%, nelle quattro fasi) e CIELO di headless-check.sh */
+.on-sky{color:var(--ink)}
+.th{margin:0 0 16px}
+.th-title{display:flex;align-items:center;gap:12px;min-height:36px;padding-right:var(--hdr-w);font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.016em}
+.th-title>svg.gi{--t:36px}
+.th-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--tab-ac,var(--ink))}
+.th-sub{margin:8px 0 0;max-width:62ch;font-size:20px;line-height:1.3;font-weight:600;color:var(--ink)}
+/* i 3–4 numeri della scheda: riquadri affiancati, come i widget di Salute */
+.th-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-top:16px}
+/* quattro numeri che non stanno su una riga: due e due, mai tre e uno */
+@media (max-width:840px){.th-kpis:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.th-k{display:flex;flex-direction:column;gap:3px;padding:15px 18px 14px}
+.th-k b{font-size:28px;line-height:1.1;letter-spacing:-.012em}
+.th-k b.nd{font-weight:400;color:var(--muted)}
+.th-k span{font-size:15px;font-weight:500;color:var(--ink)}
+.th-k small{font-size:13.5px;color:var(--muted)}
+.th-act{margin:0 0 16px}
+/* il giorno guardato (Oggi e Nutrizione) */
+.day-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-height:36px;margin:0 0 14px}
+.day-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.day-title h2::first-letter{text-transform:uppercase}
+.day-title p{display:flex;align-items:center;gap:5px;margin:0;font-size:15px;font-weight:500}
+.day-kpis{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-left:auto}
+/* Oggi: la data è il titolo sul cielo, con le frecce come cerchi di vetro ai lati; sotto, come la frase delle altre schede, quando e
+   gli XP del giorno. L'altezza non cambia mai: né col cronometro, né passando a un altro giorno. Da 1440 px è tutto su una riga */
+#view-oggi .day-head{container:testa/inline-size;display:grid;margin-bottom:16px}
+.day-nav{display:flex;align-items:center;gap:10px;min-width:0;padding-right:var(--hdr-w)}
+.day-nav .day-title{display:block;min-width:0}
+.day-nav h2{margin-bottom:-4px;padding-bottom:4px;overflow:hidden;font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.016em;white-space:nowrap;text-overflow:ellipsis}
+.day-sub{display:flex;align-items:center;gap:10px;min-width:0;height:30px}
+.day-sub p{min-width:0;margin:0;overflow:hidden;font-size:15px;line-height:22px;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
+.day-sub .vac-txt{display:inline}
+.day-sub .day-kpis{flex:none;margin:0}
+.day-sub .btn,.day-sub .kpi-mini{flex:none;height:30px;padding:0 13px}
+@media (max-width:1099px){.day-nav h2{font-size:28px}}
+@media (min-width:1440px){
+  #view-oggi .day-head{display:flex;flex-wrap:nowrap;gap:12px;padding-right:var(--hdr-w)}
+  .day-nav{padding-right:0}
+  .day-sub{flex:1 100 auto;height:36px}
+  .day-sub .day-kpis{margin-left:auto}
+  .day-sub .btn,.day-sub .kpi-mini{height:36px;padding:0 15px}
+  /* un giorno passato ha anche «Torna a oggi»: col cronometro acceso è la data che si stringe un poco, non la riga che va a capo */
+  .day-head:has([data-act=today]) .day-nav{flex:none}
+  .day-head:has([data-act=today]) h2{font-size:clamp(22px,calc((100cqi - 460px)/13.5),32px)}
+}
+.kpi-mini{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 15px;border-radius:99px}
+.kpi-mini .kpi-num{font-size:17px}
+.kpi-mini .kpi-lbl{font-size:13.5px}
+/* un bottone che poggia sul cielo è di vetro scuro, non di velo bianco: il testo resta leggibile anche di giorno */
+.day-nav .btn,.day-sub .btn,.th-act .btn:not(.btn-primary),.kpi-mini{background:var(--glass-top);box-shadow:var(--float)}
+.day-nav .btn:hover:not(:disabled),.day-sub .btn:hover:not(:disabled),.th-act .btn:not(.btn-primary):hover:not(:disabled){background:var(--glass)}
+.day-nav .btn{flex:none;width:36px;height:36px}
+.vac-txt{display:inline-flex;align-items:center;gap:4px}
+.vac-txt .ic{width:16px;height:16px}
+
+/* ---------- 5. Lastre: le card. Nessun bordo disegnato, orlo di luce e ombra morbida; mai una velatura colorata ---------- */
+.card,.v-card,.o-sec,.ol-wrap,.th-k,.kpi,.area-group,.set-section,.nut-hud,.meal-card,.medal-card,.tr-card,.wd-card,.o-evening,.o-top,p.o-ieri,.o-alink,.o-quick,.o-answer,.o-story,.stasera,
+.vac-banner,.banner,.view>.notreq,.view>.hint,.view>.empty,.view>.xp-chips,.o-below>.xp-chips,.view>.fp-undo,.o-below>.notreq,.hud{background:var(--glass);border-radius:var(--r);corner-shape:superellipse(1.7);box-shadow:var(--plate)}
+/* una lastra di una riga sola è una capsula */
+.o-top,p.o-ieri,.o-alink,.o-quick,.o-evening,.o-story,.stasera,.banner,.vac-banner,.ieri.collapsed,.glance.min,.view>.notreq,.view>.hint,.view>.empty,.view>.xp-chips,.o-below>.xp-chips,.view>.fp-undo,.o-below>.notreq{border-radius:22px;corner-shape:round}
+.card{margin-top:16px;padding:16px 18px 18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-top:16px}
+.cols3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.cols>.card,.o-below>.card{margin-top:0}
+/* una lastra sola: dentro una lastra i contenitori sono trasparenti e si separano con lo spazio o con una riga */
+.card .card,.card .o-sec,.card .hrow,.card .kpi,.card .mtile,.card .tr-card,.card .wd-card,.card .medal-card,.card .meal-card,.card .night-c,.card .area-group,
+.ieri .night-c,.ieri .hrow,.o-sec .hrow,.o-sec .kpi,.o-sec .mtile,.o-sec .card,.v-card .hrow,.v-card .o-sec,.set-section .card,.set-section .hrow,.set-section .kpi{background:transparent;box-shadow:none;border-radius:0}
+.card .card,.card .o-sec,.o-sec .card,.v-card .o-sec,.set-section .card{margin:0;padding:0}
+/* testa di card: icona a riquadro, titolo, a destra l'azione */
+.card>h3,.set-section>h3,.wr-title h3,.rn-head h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.card>h3,.set-section>h3{margin:0 0 12px}
+h3 .muted{font-size:13.5px;font-weight:400}
+h3>.tag,h3>.btn,h3>.chip{margin-left:auto}
+.sub-h{margin:16px 0 6px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.hint,.empty,.notreq{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.empty{font-size:15px}
+.hint .ic,.notreq .ic{width:15px;height:15px;color:var(--k,var(--muted))}
+.notreq{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.notreq>span{flex:1 1 0}
+.view>.notreq,.view>.hint,.view>.empty,.o-below>.notreq{margin:16px 0 0;padding:12px 18px}
+.o-below>.notreq{margin:0}
+.view>.fp-undo{margin:0 0 14px;padding:8px 18px}
+/* icona a riquadro, come in Impostazioni: simbolo bianco su un colore pieno. --t è il lato; --k1 e --k2 le dà l'icona */
+.ic.ic-tile,.tab svg.gi,.th-title>svg.gi,.view h3>svg.gi,.view .o-h>svg.gi,.view h3>.hicon>svg.gi,.view .area-ic>svg.gi,.view .meal-ic>svg.gi,.view .start-ic>svg.gi,.view h3>.ic.glyph{box-sizing:border-box;flex:none;width:var(--t,26px);height:var(--t,26px);
+  padding:calc(var(--t,26px)*.18);border-radius:calc(var(--t,26px)*var(--tr));corner-shape:superellipse(1.7);color:var(--ink);background:linear-gradient(180deg,var(--k1,var(--i-imp-1)),var(--k2,var(--i-imp-2)));box-shadow:var(--edge)}
+.view h3>.hicon{width:auto;height:auto}
+.view h3>.g-alert{--k1:var(--i-scade-1);--k2:var(--i-scade-2)}
+/* la tinta di ogni icona è quella della sua area, uguale sul telefono: --k il simbolo dentro le righe, --k1/--k2 il riquadro */
+.gi-sonno,.gi-sera,.gi-schermi,.gi-trofeo-diamante,.gi-app-twitch,.gi-app-musica,.gi-app-altro,.gi-app-terminale,.gi-app-x,.gi-iphone,.gi-mac{--k:var(--a-sonno);--k1:var(--i-sonno-1);--k2:var(--i-sonno-2)}
+.gi-giornata-piena,.gi-calendario,.gi-fare,.gi-cronometro,.gi-kcal,.gi-campanella,.gi-serie{--k:var(--a-fare);--k1:var(--i-fare-1);--k2:var(--i-fare-2)}
+.gi-persone,.gi-persona,.gi-umore,.gi-compleanno,.gi-hp,.gi-area-corpo,.gi-mobilita,.gi-passi,.gi-app-instagram,.gi-app-tiktok{--k:var(--a-gente);--k1:var(--i-gente-1);--k2:var(--i-gente-2)}
+.gi-obiettivi,.gi-andamento,.gi-area-disciplina,.gi-medaglia,.gi-trofeo,.gi-trofeo-alloro,.gi-livello,.gi-evitare,.gi-da-capo,.gi-umore-5{--k:var(--a-meta);--k1:var(--i-meta-1);--k2:var(--i-meta-2)}
+.gi-scadenze,.gi-documento,.gi-umore-1,.gi-troppo,.gi-app-youtube,.gi-app-reddit,.gi-app-video{--k:var(--a-scade);--k1:var(--i-scade-1);--k2:var(--i-scade-2)}
+.gi-studio,.gi-lettura,.gi-esami,.gi-lingua,.gi-area-mente,.gi-acqua,.gi-posta,.gi-info,.gi-collega,.gi-app-facebook,.gi-app-linkedin,.gi-app-safari,.gi-app-chrome,.gi-app-foto,.gi-app-fotocamera{--k:var(--a-studio);--k1:var(--i-studio-1);--k2:var(--i-studio-2)}
+.gi-palestra,.gi-corsa,.gi-area-forza,.gi-peso,.gi-girovita,.gi-integratori,.gi-umore-4,.gi-app-whatsapp,.gi-app-spotify,.gi-app-mappe,.gi-app-messaggi{--k:var(--a-allen);--k1:var(--i-allen-1);--k2:var(--i-allen-2)}
+.gi-nutrizione,.gi-pasto-colazione,.gi-pasto-pranzo,.gi-pasto-cena,.gi-pasto-spuntini,.gi-proteine,.gi-xp,.gi-umore-3{--k:var(--a-pasto);--k1:var(--i-pasto-1);--k2:var(--i-pasto-2)}
+.gi-progetto,.gi-viaggio,.gi-vacanza,.gi-aereo,.gi-umore-2,.gi-app-claude{--k:var(--a-progetto);--k1:var(--i-progetto-1);--k2:var(--i-progetto-2)}
+.gi-personaggio,.gi-corona,.gi-diario,.gi-nota,.gi-scudo,.gi-suono,.gi-muto{--k:var(--a-gioco);--k1:var(--i-gioco-1);--k2:var(--i-gioco-2)}
+.gi-impostazioni,.gi-copie{--k:var(--t-routine);--k1:var(--i-imp-1);--k2:var(--i-imp-2)}
+/* la tinta della scheda aperta: barre, anelli e grafici senza una tinta loro */
+#view-agenda{--accent:var(--a-fare)}
+#view-schermo{--accent:var(--a-sonno)}
+#view-universita{--accent:var(--a-studio)}
+#view-progetto{--accent:var(--a-progetto)}
+#view-allenamento{--accent:var(--a-allen)}
+#view-nutrizione{--accent:var(--a-pasto)}
+#view-andamento{--accent:var(--a-meta)}
+#view-personaggio{--accent:var(--a-gioco)}
+
+/* ---------- 6. Righe di una lista (oRow, gRows, Impostazioni): alte 38 px; la linea da mezzo pixel comincia dove comincia il
+   testo (--in), l'ultima non ce l'ha ---------- */
+.o-list,.habits,.ieri-rows,.meal-items,.gy-ex,.gy-list,.fp-rows{list-style:none;margin:0;padding:0}
+.row,.o-row,.rowline,.hrow,.gd-blk,.fa-row,.gy-row,.fp-row,.gd-set{position:relative}
+.row::after,.o-row::after,.rowline::after,.hrow::after,.gd-blk::after,.fa-row::after,.gy-row::after,.fp-row::after,.gd-set::after{content:"";position:absolute;left:var(--in,0px);right:0;bottom:0;height:var(--hair);background:var(--rule);pointer-events:none}
+.row:last-child::after,.o-row:last-child::after,.rowline:last-of-type::after,.hrow:last-child::after,.gd-blk:last-child::after,.fa-row:last-child::after,.gy-row:last-child::after,.fp-row:last-child::after,.gd-set:last-child::after{display:none}
+.row,.o-row{display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 0;font-size:15px;line-height:1.35}
+.o-row{--in:calc(var(--in-a,0px) + var(--in-b,0px))}
+.o-row:has(>.g-tick){--in-a:32px}
+.o-row:has(>.o-time){--in-a:54px}
+.o-row:has(>.g-tick):has(>.o-time){--in-a:86px}
+.o-row:has(>.o-av){--in-a:42px}
+.o-row:has(>.o-day){--in-a:66px}
+.o-row:has(.o-t>.o-ic:first-child){--in-b:29px}
+/* parti di una riga: ora, testo (una riga sola, intero nel title), nota a destra, › se porta altrove */
+.o-time{flex:none;width:44px;color:var(--muted);font-variant-numeric:tabular-nums}
+.o-t{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.o-t2{white-space:normal;padding-left:29px}
+.o-t2>.o-ic:first-child{margin-left:-29px}
+.o-t2 small{display:block;font-size:13px;color:var(--muted)} /* posta: da chi, quando, «Apri la mail» */
+.o-t2~.o-pill,.o-t2~.o-yn{flex:none}
+/* il testo della riga è tagliato ai bordi, l'anello del fuoco no: sta sulla riga intera */
+.o-t .o-link:focus-visible{outline:none}
+.o-row:has(.o-link:focus-visible){outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+.o-t .o-ic{width:20px;height:20px;margin-right:9px;vertical-align:-5px;color:var(--k,var(--muted))}
+.o-sec:is([data-sec=sfugge],[data-sec=cervello]) .o-row .o-t,.facts-card .o-t,.v-say .o-t{white-space:normal;text-wrap:pretty}
+.o-sec:is([data-sec=sfugge],[data-sec=cervello]) .o-yn,.o-sec[data-sec=cervello] .btn{flex:none}
+.oggi>.o-sec:is([data-sec=sfugge],[data-sec=cervello]){margin-bottom:16px}
+.facts-card .o-t2{padding-left:0} /* «Cosa so di te», righe senza icona */
+.facts-card .addrow{margin:0 0 8px}
+.facts-card .fact-ed input{flex:1 1 200px;min-width:0}
+.v-say{--in-a:54px;padding-left:54px;min-height:0;font-size:14px;color:var(--muted)}
+.o-row:has(+.v-say)::after{display:none}
+.o-aside{flex:none;max-width:55%;margin-left:auto;color:var(--muted);text-align:right}
+.o-row.done .o-t{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
+.o-late,.o-row.late .o-aside{color:var(--late)}
+.o-row.muted .o-t{color:var(--muted)}
+.o-row.o-exam .o-t{font-weight:600}
+.o-btns{flex:none;display:flex;gap:6px}
+/* un bottone di solo testo in fondo alla riga: è il testo, non la capsula invisibile, a stare sul margine */
+:is(.o-btns,.rowline,.hcard-head)>.btn-ghost:last-child{margin-right:-12px}
+/* le conferme in riga: a destra «Annulla» e poi l'azione, come negli avvisi di macOS */
+:is(.rowline,.addrow)>.btn-danger:has(+.btn-ghost){order:1}
+:is(.rowline,.addrow)>.btn-danger+.btn-ghost{margin:0 0 0 auto}
+.o-day{flex:none;width:56px;font-weight:500;color:var(--muted)}
+.o-empty{margin:0;padding:6px 0;color:var(--muted)}
+.o-warn{flex:none;display:inline-flex;margin-right:-1px;color:var(--late)}
+.o-warn .ic{width:20px;height:20px;color:var(--late)}
+.o-row:has(>.o-warn){--in-a:29px}
+.o-av{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--fill2);font-size:12.5px;font-weight:600}
+/* cerchio da spuntare: orlo bianco al 45%; fatto = pieno del colore dell'area (--tick) con la spunta scura */
+.g-tick,.tick{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px var(--hollow);color:var(--bg);cursor:pointer;
+  transition:background-color .2s,box-shadow .2s,transform .1s}
+.g-tick::after,.tick::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+.g-tick .ic,.tick .ic{width:15px;height:15px}
+.g-tick:hover,.tick:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.g-tick[aria-pressed=true],.tick[aria-pressed=true],.on>.g-tick,.done>.o-dot{background:var(--tick,var(--ac));box-shadow:none}
+.tick:not([aria-pressed=true]) .ic{visibility:hidden}
+.g-tick:active,.tick:active{transform:scale(.88)}
+.g-tick.o-dot{cursor:default}
+.tick[aria-pressed=true]{animation:tickPop .35s var(--ease)}
+@keyframes tickPop{0%{transform:scale(.7)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+
+/* ---------- 7. Comandi ---------- */
+/* bottoni: capsule. .btn secondario, .btn-primary uno per schermata, .btn-ghost solo testo, .btn-danger, .btn-sm, .btn-icon cerchio */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 16px;border:0;border-radius:99px;background:var(--fill);color:var(--ink);
+  font-size:15px;font-weight:500;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s,opacity .2s,transform .1s}
+.btn:hover:not(:disabled){background:var(--fill2)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn .ic{width:16px;height:16px}
+.btn-primary{background:var(--ink);color:var(--bg);font-weight:600}
+.btn-primary:hover:not(:disabled){background:var(--muted);color:var(--bg)}
+.btn-ghost{background:transparent;color:var(--ink)}
+.btn-ghost:hover:not(:disabled){background:var(--fill)}
+.btn-danger{color:var(--late)}
+.btn-danger,.btn-danger:hover:not(:disabled){background:var(--field)}
+.btn-sm{height:28px;padding:0 12px;font-size:13.5px}
+.btn-sm .ic{width:14px;height:14px}
+.btn-icon{width:34px;padding:0;font-size:18px}
+.btn-sm.btn-icon{width:28px;font-size:15px}
+.btn.on,.btn[aria-pressed=true]:not(.btn-primary){background:var(--fill2);font-weight:600}
+/* × piccola per togliere o chiudere */
+.btn-x{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink);font-size:13px;line-height:1;cursor:pointer;transition:background-color .2s}
+.btn-x:hover{background:var(--fill2)}
+/* link: niente sottolineatura, solo al passaggio del mouse; .more aggiunge › (porta altrove) */
+.btn-link,.link-btn,.o-link,.o-go,.od-capb,.v-goal-n,.v-goal-t{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.btn-link,.link-btn,.o-link{color:var(--ink);font-weight:500}
+span.v-goal-t{cursor:default}
+.btn-link:hover,.link-btn:hover,.o-link:hover,.o-link:focus-visible,.o-go:hover,.o-go:hover .o-t,.od-capb:hover,.v-goal-n:hover,button.v-goal-t:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.o-go-r{display:flex;flex:1 1 auto;min-width:0}
+.more::after{display:inline-block;width:12px;height:12px;margin-left:3px;vertical-align:-1px;color:var(--muted)}
+.o-row:has(>.o-go-r):not(.v-mood)::before,.v-push .o-go-r::after{content:"";flex:none;width:12px;height:12px;background:var(--muted);-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat}
+.o-row:has(>.o-go-r)::before{order:9;margin:0 -2px 0 -4px}
+.o-row:not(.v-mood)>.o-go-r::after{content:"";position:absolute;inset:0}
+/* selettore a segmenti: <div class="seg" role="group"> con bottoni [aria-pressed]; il cursore scorre sotto quello scelto (fino a 5) */
+.seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;height:32px;padding:2px;border-radius:99px;background:var(--field)}
+.seg::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/var(--n,2));border-radius:99px;background:var(--fill2);box-shadow:var(--edge);transform:translateX(calc(100%*var(--i,0)));transition:transform .4s var(--ease)}
+.seg:has(>:nth-child(3)){--n:3}
+.seg:has(>:nth-child(4)){--n:4}
+.seg:has(>:nth-child(5)){--n:5}
+.seg:has(>:nth-child(2)[aria-pressed=true]){--i:1}
+.seg:has(>:nth-child(3)[aria-pressed=true]){--i:2}
+.seg:has(>:nth-child(4)[aria-pressed=true]){--i:3}
+.seg:has(>:nth-child(5)[aria-pressed=true]){--i:4}
+.seg>button{position:relative;padding:0 16px;border:0;border-radius:99px;background:none;color:var(--ink);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer}
+.seg>button[aria-pressed=true]{font-weight:600}
+/* interruttore: ogni casella dentro .check (o .switch) è acceso/spento come su iPhone; il testo a sinistra, lui a destra */
+.check{display:flex;align-items:center;gap:12px;font-size:15px;cursor:pointer}
+.check input[type=checkbox],input.switch{-webkit-appearance:none;appearance:none;order:2;flex:none;position:relative;width:46px;height:26px;margin:0 0 0 auto;border-radius:99px;background:var(--fill2);cursor:pointer;transition:background-color .25s}
+.check input[type=checkbox]::before,input.switch::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:22px;border-radius:99px;background:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.28);transition:transform .35s var(--ease)}
+.check input[type=checkbox]:checked,input.switch:checked{background:var(--i-allen-1)}
+.check input[type=checkbox]:checked::before,input.switch:checked::before{transform:translateX(15px)}
+.check input[type=checkbox]:disabled,input.switch:disabled{opacity:.45}
+/* campi: pozzetto scuro senza bordo; a fuoco un alone di 3 px */
+input:is([type=text],[type=number],[type=date],[type=time],[type=search]),select,textarea{height:34px;padding:0 12px;border:0;border-radius:12px;background:var(--field);color:var(--ink);font-size:15px;color-scheme:dark}
+/* menu a comparsa: stessa forma dei campi, con le due freccette di macOS */
+select{-webkit-appearance:none;appearance:none;padding-right:28px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M1.5 6L5 2.5 8.5 6M1.5 10L5 13.5 8.5 10' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center/9px 14px;text-overflow:ellipsis}
+textarea{height:auto;width:100%;min-height:72px;padding:10px 12px;line-height:1.45;resize:vertical}
+input:is([type=text],[type=number],[type=date],[type=time],[type=search]):focus,select:focus,textarea:focus{outline:3px solid var(--hollow);outline-offset:0}
+input::placeholder,textarea::placeholder{color:var(--faint);opacity:1}
+/* data o ora non scelta (classe .nd da app.js): WebKit scrive in grigio quella di adesso e il campo sembra già compilato. Finché non ci si
+   entra, o se è scritta a metà (:invalid), un trattino al posto delle cifre */
+input.nd:valid:not(:focus){background-image:linear-gradient(var(--muted),var(--muted));background-position:13px 50%;background-size:9px 1.5px;background-repeat:no-repeat}
+input.nd:valid:not(:focus)::-webkit-datetime-edit{opacity:0}
+input:disabled,select:disabled{opacity:.5}
+input.bad,.numbox input.bad{outline:2px solid var(--late);outline-offset:0}
+/* cursore: la parte piena arriva a --v (da 0 a 1), la presa è la stessa capsula dell'interruttore */
+input[type=range]{-webkit-appearance:none;appearance:none;width:180px;height:22px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(var(--ink),var(--ink)) 0/calc(14px + (100% - 28px)*var(--v,0)) 100% no-repeat,var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:20px;margin-top:-7px;border-radius:99px;background:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.28)}
+input[type=range]:disabled{opacity:.45;cursor:default}
+/* righe che si aprono: la freccia gira verso il basso */
+summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:11px;height:13px;margin-left:-2px;background:currentColor;-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:transform .2s var(--ease)}
+details[open]>summary::before{transform:rotate(90deg)}
+.field label,.field .lbl,.o-field span,.o-prio>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--muted)}
+.field input:is([type=text],[type=number],[type=date],[type=time]),.field select{width:100%}
+.field.wide,.field-wide{grid-column:1/-1}
+.o-field{display:block}
+.o-prio{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.o-prio>span{grid-column:1/-1;margin:0}
+/* numero con − e + ai lati, e numero piccolo dentro una riga */
+.numbox{display:flex;align-items:center;gap:6px;flex:none}
+.numbox input{width:76px;text-align:right;font-family:var(--num);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.numbox .unit{width:30px;font-size:13.5px;color:var(--muted)}
+.numbox .unit:empty{display:none}
+/* obiettivo raggiunto: lo stesso cerchio pieno delle abitudini con la spunta */
+.numbox.done::before{content:"";flex:none;width:22px;height:22px;margin-right:4px;border-radius:50%;background:var(--check) center/20px no-repeat var(--tick,var(--ac))}
+.o-num{flex:none;display:inline-flex;align-items:center;gap:6px}
+.o-num input{width:72px;height:30px;text-align:right;font-variant-numeric:tabular-nums}
+.o-num .unit{min-width:29px;font-size:13.5px;color:var(--muted)}
+/* Sì / No */
+.yesno{display:flex;gap:6px}
+.yn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:58px;padding:0 14px;border:0;border-radius:99px;background:var(--fill);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;transition:background-color .2s,color .2s,transform .1s}
+.yn .ic{width:14px;height:14px}
+.yn:hover{background:var(--fill2)}
+.yn:active{transform:scale(.95)}
+.yn[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+/* voti da 1 a 5: faccine tonde tutte uguali e numeri */
+.moods,.o-rate{display:flex;flex:none;gap:6px}
+.mood,.o-r{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;transition:background-color .2s,transform .1s}
+.mood .ic.mood-n,.o-r svg.gi{width:24px;height:24px}
+.mood svg.gi,.o-r svg.gi{color:var(--k)}
+.mood:hover,.o-r:hover{background:var(--fill2)}
+.mood:active,.o-r:active{transform:scale(.92)}
+.mood.on,.o-r.on,.o-r[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mood.on svg.gi{color:var(--bg)}
+/* scelta fra pillole (pasto, porzioni, giorni): quella scelta è piena */
+.mchip,.st-pill,.v-hab{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 9px;border:0;border-radius:99px;background:var(--fill);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;transition:background-color .2s}
+.mchip .ic{width:19px;height:19px;color:var(--k,var(--ink))}
+.mchip:hover,.st-pill:hover{background:var(--fill2)}
+.mchip.on{background:var(--ink);color:var(--bg);font-weight:600}
+.mchip.on .ic{color:var(--bg)}
+.daypick{display:flex;flex-wrap:wrap;gap:6px}
+.daypick label{display:grid;place-items:center;width:34px;height:34px;margin:0;border-radius:50%;background:var(--fill);color:var(--ink);font-size:13.5px;font-weight:500;cursor:pointer}
+.daypick label.on{background:var(--ink);color:var(--bg);font-weight:600}
+.daypick input{position:absolute;opacity:0;width:0;height:0}
+.daypick label:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- 8. Etichette e avvisi ---------- */
+/* etichette: capsule di velo con testo bianco, senza bordo. «In ritardo» è solo testo --late, come in Promemoria */
+.tag,.chip,.o-pill,.xpchip,.uni-tag,.o-vault,.area-lv,.tr-warn{display:inline-flex;align-items:center;gap:5px;flex:none;height:22px;padding:0 9px;border:0;border-radius:99px;background:var(--fill);color:var(--ink);font-size:12.5px;font-weight:500;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip b{font-weight:600}
+.chip .ic,.tr-warn .ic{width:14px;height:14px;color:var(--k,var(--ink))}
+button.tag,button.chip{cursor:pointer}
+button.tag:hover,button.chip:hover{background:var(--fill2)}
+.o-pill-late,.tag.late{height:auto;padding:0;background:none;color:var(--late);font-size:13.5px}
+/* a destra in una riga una data o una scadenza è solo testo, come in Promemoria: grigia, bianca se manca poco (soon) */
+.o-row>.o-pill:not(.o-pill-late,.o-pill-ok),.uni-when .o-pill:not(.o-pill-late){height:auto;padding:0;background:none;color:var(--muted);font-size:13.5px;font-weight:400}
+.o-row>.o-pill.o-pill-soon,.uni-when .o-pill.o-pill-soon{color:var(--ink);font-weight:500}
+.chip.loss.waived,.xpchip.waived{color:var(--muted);background:none;text-decoration:line-through}
+.xpchip{font-weight:600}
+/* da dove arriva un dato: pallino della fonte e nome */
+.tag.auto::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--src,var(--garmin))}
+.tag.auto.strava{--src:var(--strava)}
+.tag.auto.garmin{--src:var(--garmin)}
+.tag.auto.diario{--src:var(--diario)}
+.tag.auto.palestra{--src:var(--a-allen)}
+.xp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+/* riga di stato: pallino del colore dello stato e testo */
+.status-line{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13.5px}
+.status-line .ic{width:16px;height:16px;color:var(--k,currentColor)}
+.status-line .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--dot,var(--t-routine))}
+.status-line.ok{--dot:var(--a-allen)}
+.status-line.err{--dot:var(--a-scade);color:var(--late)}
+.status-line.warnl{--dot:var(--a-fare);align-items:flex-start}
+.status-line.muted{color:var(--muted)}
+.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:16px;padding:12px 18px}
+/* l'icona dice che cos'è: errore (--late), avvertimento, conferma */
+.banner>.ic{width:20px;height:20px;margin-right:-6px;color:var(--late)}
+.banner.warn>.ic{color:var(--a-fare)}
+.banner.ok>.ic{color:var(--a-allen)}
+.banner>.ic+span{flex:1 1 0;min-width:min(260px,70%)}
+/* i bottoni stanno a destra, quello principale per ultimo, come negli avvisi di sistema */
+.banner:has(>.btn){padding:7px 9px 7px 18px}
+.banner:has(>span>.btn){padding:12px 12px 12px 18px}
+.banner>span:has(>.btn){display:flex;flex-direction:row-reverse;gap:8px;margin-left:auto}
+#banner:not(:empty){padding-right:var(--hdr-w)}
+.vac-banner{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:12px 18px}
+.vac-banner>.ic{width:30px;height:30px;color:var(--k)}
+.vac-banner span:not(.ic){font-size:13.5px;color:var(--muted)}
+.fx{position:fixed;inset:0;z-index:90;overflow:hidden;pointer-events:none}
+/* avvisi a scomparsa: capsula di vetro */
+.toasts{position:fixed;right:18px;bottom:18px;z-index:96;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(400px,calc(100vw - 36px))}
+.toast{display:flex;align-items:center;gap:12px;padding:10px 20px 10px 14px;border-radius:26px;animation:toastIn .45s var(--ease);transition:opacity .35s,transform .35s var(--ease)}
+.toast.out{opacity:0;transform:translateY(16px)}
+@keyframes toastIn{0%{transform:translateY(24px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.toast-ic{flex:none;display:grid;place-items:center}
+.toast-ic>.ic{width:26px;height:26px;color:var(--k,var(--ink))}
+.toast-txt{display:flex;flex-direction:column;font-size:13.5px;line-height:1.35;color:var(--muted)}
+.toast-txt b{font-size:15px;color:var(--ink)}
+
+/* ---------- 9. Numeri in evidenza, barre e anelli ---------- */
+/* numeri arrotondati, peso 600, cifre tabulari */
+.n,.kpi-num,.th-k b,.ring-txt b,.sl-ring b,.mtile b,.body-num b,.waist-big b,.clean b,.o-tile b,.wr-stats b,.rn-s b,.night-c b,.pv-big b,.pv-c b,.nh-val,.area-lvl,.pg-stat b,.hud-big,.stat-row b,.sc-chip strong,.gd-center b,.fv-clock{font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums}
+.kpi-num{font-size:28px;line-height:1.1;letter-spacing:-.012em}
+.kpi-lbl{font-size:13.5px;color:var(--muted)}
+/* riquadro con icona e numero (tile): da solo è una lastra, dentro una card è solo contenuto */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px}
+.kpi{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:start;gap:3px 10px;padding:14px 18px}
+.kpi:not(:has(>.kpi-ic)){grid-template-columns:minmax(0,1fr)}
+.kpi>div{display:contents}
+.kpi .kpi-lbl{grid-column:1/-1;line-height:1.35}
+.card .kpi{padding:6px 0}
+.kpi-ic{display:grid;place-items:center}
+.kpi-ic .ic{width:24px;height:24px;color:var(--k,var(--ink))}
+/* numeri piccoli in fila dentro una card */
+.mini-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px 20px;margin-bottom:14px}
+.mtile{display:flex;flex-direction:column;gap:1px}
+.mtile b{font-size:22px;line-height:1.2}
+.mtile span{font-size:13.5px;line-height:1.35;color:var(--muted)}
+.body-num{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;margin:0 0 10px}
+.body-num b{font-size:28px;line-height:1.15;letter-spacing:-.012em}
+.body-num span{font-size:13.5px;color:var(--muted)}
+.stat-row{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:13.5px;color:var(--muted)}
+.stat-row b{font-size:15px;color:var(--ink)}
+/* barre: 6 px, capsula; il binario è lo stesso colore al 24% (--bar dice quale) */
+.bar,.mini-bar,.pbar,.nm-bar,.fz-bar,.o-bar,.rn-bar,.nh-track{--track:color-mix(in srgb,var(--bar,var(--accent)) 24%,transparent);position:relative;height:6px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar>i,.mini-bar>i,.pbar>i,.nm-bar>i,.fz-bar>i,.o-bar>i,.rn-bar>i,.nh-track>i{display:block;height:100%;border-radius:inherit;background:var(--bar,var(--accent));transition:width .45s var(--ease)}
+.bar.big{height:10px}
+.bar-area{--bar:var(--ac)}
+.bar-xp{--bar:var(--a-gioco)}
+.mini-bar{max-width:220px;margin:6px 0 2px}
+.mini-bar.half,.fz-bar.max{--bar:var(--t-routine)}
+.pbar{display:inline-block;width:56px;margin-right:8px;vertical-align:middle}
+/* anelli: estremi tondi, binario dello stesso colore al 24% (--ring dice quale) */
+.ring{--track:color-mix(in srgb,var(--ring,var(--accent)) 24%,transparent);position:relative;flex:none;width:62px;height:62px}
+.ring svg{display:block;width:100%;height:100%}
+.ring-bg,.ring-fg{fill:none;stroke-width:6}
+.ring-bg{stroke:var(--track)}
+.ring-fg{stroke:var(--ring,var(--accent));stroke-linecap:round;transition:stroke-dasharray .7s var(--ease)}
+.ring-edge{display:none}
+.ring-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.ring-txt b{font-size:19px}
+.ring-txt .ic{width:22px;height:22px;color:var(--k,var(--ink))}
+.ring-txt span:not(.ic){font-size:12.5px;color:var(--muted)}
+.sl-ring{--track:color-mix(in srgb,var(--a-sonno) 24%,transparent);position:relative;flex:none;display:grid;place-items:center;width:76px;height:76px}
+.sl-ring>svg:first-child{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:7;stroke-linecap:round}
+.sl-ring .sl-bg{stroke:var(--track)}
+.sl-ring .sl-fg{stroke:var(--a-sonno)}
+.sl-ring b{font-size:26px;line-height:1;letter-spacing:-.012em}
+/* numeri che salgono all'apertura della scheda ed etichetta sui grafici (motion.js: con --mo le regole stanno qui) */
+.mo-n{-webkit-text-fill-color:transparent;font-variant-numeric:tabular-nums}
+.mo-n.mo-rel{position:relative}
+.mo-n.mo-ib{display:inline-block}
+.mo-n::after{content:attr(data-mo-f);content:attr(data-mo-f)/"";position:absolute;inset:0;padding:inherit;box-sizing:border-box;white-space:nowrap;pointer-events:none;-webkit-text-fill-color:currentColor}
+.ring-txt .mo-n::after,.sl-ring .mo-n::after{text-align:center}
+.mo-tip{position:fixed;left:0;top:0;z-index:97;max-width:min(280px,calc(100vw - 16px));padding:7px 12px;border-radius:12px;background:var(--glass-opaque);box-shadow:var(--float);color:var(--ink);font-size:13.5px;font-weight:500;line-height:1.35;white-space:pre-line;font-variant-numeric:tabular-nums;pointer-events:none}
+svg.chart:focus-visible,[data-tips]:focus-visible,[data-tip]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}
+
+/* ---------- 10. Grafici e tabelle ---------- */
+/* grafici: linea 2,5 px con i giunti tondi, area sfumata dal 28% a zero, griglia da mezzo pixel, niente cornice, l'ultimo
+   punto evidenziato, barre con angoli da 4 px. --line dice il colore della serie */
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+svg.chart text{fill:var(--muted);font-size:13.5px;font-family:inherit;font-variant-numeric:tabular-nums}
+svg.chart.mini text{font-size:12px}
+svg.chart text.val{fill:var(--ink);font-family:var(--num);font-weight:600}
+svg.chart rect{rx:4px;ry:4px}
+svg.chart .gridline{stroke:var(--rule);stroke-width:1;vector-effect:non-scaling-stroke}
+svg.chart .gridline.dash,svg.chart .goal,svg.chart .ref{stroke:var(--muted);stroke-width:1.25;stroke-dasharray:1 5;stroke-linecap:round}
+svg.chart .line{fill:none;stroke:var(--line,var(--accent));stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+svg.chart .line.corpo{--line:var(--a-allen)}
+svg.chart .line.hr{--line:var(--a-gente)}
+svg.chart .line.hours{--line:var(--ink);filter:drop-shadow(0 0 1.5px rgba(0,0,0,.55))}
+svg.chart .line.bed{--line:var(--a-sonno)}
+svg.chart .pt2{fill:var(--muted);opacity:.7}
+svg.chart .pt-hr{fill:var(--a-gente)}
+svg.chart .pt-h{fill:var(--ink)}
+svg.chart .pt-bed{fill:var(--a-sonno)}
+/* i punti di mezzo spariscono nella linea (un giorno isolato resta un puntino); l'ultimo è grande, con l'alone */
+svg.chart .pt-hr,svg.chart .pt-h,svg.chart .pt-bed{r:1.6px}
+svg.chart .pt-hr:last-of-type,svg.chart .pt-h:last-of-type,svg.chart .pt-bed:last-of-type{r:4.5px;stroke:var(--glass-opaque);stroke-width:2.5}
+svg.chart .sbar.ok{fill:var(--a-sonno)}
+svg.chart .sbar.ko{fill:color-mix(in srgb,var(--a-sonno) 42%,var(--glass-opaque))}
+svg.chart .bbar{fill:var(--bar-c,var(--accent))}
+svg.chart .bbrange{fill:var(--a-meta)}
+svg.chart .hrvband{fill:color-mix(in srgb,var(--a-gente) 20%,var(--glass-opaque));rx:0;ry:0}
+svg.chart .gy-pt{fill:var(--line,var(--accent))}
+svg.chart text.run-km{fill:var(--muted);font-weight:500}
+svg.chart text.prot-v{fill:var(--muted);font-weight:500}
+svg.chart text.prot-v.ok{fill:var(--ink);font-weight:600}
+/* tabelle: intestazione senza fascia, righe ariose, al passaggio un velo appena accennato */
+.tbl-wrap{overflow-x:auto}
+table.tbl,.tr-table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td,.tr-table th,.tr-table td{height:40px;padding:6px 10px;text-align:right;white-space:nowrap;background:linear-gradient(var(--rule),var(--rule)) 0 100%/100% var(--hair) no-repeat}
+.tbl th:first-child,.tbl td:first-child,.tr-table th,.tr-table td{text-align:left;white-space:normal}
+.tbl th:first-child,.tbl td:first-child,.tr-table th:first-child,.tr-table td:first-child{padding-left:0}
+.tbl th:last-child,.tbl td:last-child,.tr-table th:last-child,.tr-table td:last-child{padding-right:0}
+.tbl thead th,.tr-table thead th{height:32px;font-size:13.5px;font-weight:500;color:var(--muted)}
+.tbl tr:last-child td,.tr-table tr:last-child td{background:none}
+.tbl tbody tr:hover td{background-color:var(--veil)}
+/* percentuali: barre incolonnate, la cifra e il conto hanno una larghezza fissa */
+.tbl .pbar+b{display:inline-block;min-width:44px}
+.tbl .streak-txt{vertical-align:middle}
+.tbl .pbar+b+.muted{display:inline-block;min-width:42px}
+.hn-in{display:inline-flex;align-items:center;gap:9px;vertical-align:middle}
+
+/* ---------- 11. Fogli e schermate ---------- */
+/* foglio al centro, sopra la pagina scurita */
+.sheet{position:fixed;inset:0;z-index:80;display:flex;justify-content:center;align-items:flex-start;padding:64px 16px 24px;overflow-y:auto}
+.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.42)}
+.sheet-card{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;width:min(640px,100%);padding:16px 20px 20px;border-radius:var(--r);corner-shape:superellipse(1.7)}
+.sheet.opening .sheet-back{animation:fadeIn .2s ease-out}
+.sheet.opening .sheet-card{animation:sheetIn .4s var(--ease)}
+@keyframes sheetIn{0%{transform:translateY(24px) scale(.97);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+body.sheet-open{overflow:hidden}
+.sheet-head{display:flex;align-items:flex-start;gap:8px}
+.sheet-title{flex:1;min-width:0}
+.sheet-title h2{font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.sheet-title h2::first-letter{text-transform:uppercase}
+.sheet-title p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.sheet-card .sub-h{margin:4px 0 -6px}
+/* schermate del gioco: livello, medaglia, giornata piena */
+.overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden}
+.ov-back{position:absolute;inset:0;background:rgba(0,0,0,.6);animation:fadeIn .3s ease-out}
+.ov-card{position:relative;z-index:2;width:min(400px,calc(100vw - 32px));padding:36px 32px 24px;border-radius:calc(var(--r) + 10px);corner-shape:superellipse(1.7);text-align:center;background:var(--glass-opaque);box-shadow:var(--float);animation:popIn .5s var(--ease)}
+@keyframes popIn{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.ov-crest{display:inline-block;animation:popIn .55s var(--ease)}
+.ov-crest>.ic{width:132px;height:132px;color:var(--k,var(--ink))}
+.ov-crest>svg{display:block}
+.ov-kicker{margin-top:18px;font-size:15px;font-weight:600;color:var(--muted)}
+.ov-title{margin:4px 0 0;text-wrap:balance;font-size:34px;line-height:1.12;font-weight:700;letter-spacing:-.016em;color:var(--ink)}
+.ov-title.sm{font-size:28px}
+.ov-crest+.ov-title{margin-top:18px}
+/* il numero del livello si legge già grande nello stemma: il titolo resta per VoiceOver */
+.ov-title:has(>.ov-roman){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.ov-name{margin-top:18px;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.016em;overflow-wrap:anywhere;color:var(--ink)}
+.ov-body{margin:10px auto 0;font-size:15px;line-height:1.4;color:var(--muted);text-wrap:balance}
+.ov-btn{width:100%;height:46px;margin-top:28px;font-size:16px}
+.medal-pop .medal{animation:popIn .6s var(--ease)}
+/* effetti brevi: numero che sale, riga che trema quando si manca un obiettivo */
+.float{position:fixed;transform:translate(-50%,0);font-family:var(--num);font-size:20px;font-weight:600;white-space:nowrap;color:var(--ink);text-shadow:0 1px 6px rgba(0,0,0,.45);animation:floatUp 1.45s cubic-bezier(.2,.8,.2,1) forwards}
+.float.loss{color:var(--loss)}
+.float.big{font-size:28px}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}15%{opacity:1;transform:translate(-50%,-8px) scale(1.08)}30%{transform:translate(-50%,-16px) scale(1)}100%{opacity:0;transform:translate(-50%,-70px)}}
+.shake{animation:shake .55s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+.hurt-row{box-shadow:inset 0 0 0 2px var(--late) !important}
+body.hurt::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.5) 100%);animation:hurt .9s ease-out forwards}
+@keyframes hurt{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+
+/* la grana solo con il Focus o un capitolo aperto (sul cielo sporcherebbe il blu) */
+#grain{display:none;position:fixed;inset:0;z-index:110;pointer-events:none;opacity:.04;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+body:has(.fv:not([hidden])) #grain{display:block;opacity:.1}
+/* stemma del livello e medaglie: gettoni con il numero arrotondato */
+.lvcrest .lv-rule{stroke:var(--a-gioco);stroke-width:2.6}
+.lvcrest .lv-fill{fill:var(--fill)}
+.lvcrest.current .lv-fill{fill:var(--i-gioco-2)}
+.lvcrest .lv-num{fill:var(--ink);font-family:var(--num);font-weight:600}
+.lvcrest:not(.current) .lv-rule{stroke:var(--muted)}
+/* medaglie: gettoni di metallo col distintivo del colore della sua icona; da prendere, vetro chiaro e distintivo grigio */
+.medal{overflow:visible}
+.medal.earned{filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+.medal-b>circle{fill:var(--k2)}
+.medal.locked .medal-b>circle,.medal.locked .medal-n{fill:var(--fill2)}
+.shields{display:flex;gap:4px}
+.shield .ic{width:24px;height:24px;color:var(--faint)}
+.shield.on .ic{color:var(--k,var(--ink))}
+
+/* ==================== Scheda: Oggi ==================== */
+/* le cinque card: «Come sto» su tutta la larghezza, le altre su due colonne. La misura è quella della pagina, non della
+   finestra (la barra laterale cambia larghezza). Le card si impilano ognuna nella sua colonna: aprire «Mostra tutto» o un
+   modulo allunga la colonna e non sposta le altre. Quelle senza righe (data-vuote) vanno sotto, così non restano buchi */
+.glance.oggi{container-type:inline-size}
+.vita{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0 0 16px}
+@container (min-width:780px){.vita{grid-template-columns:repeat(2,minmax(0,1fr))}.vita .v-card[data-sec="sto"]{grid-column:1/-1}}
+@supports (display:grid-lanes){
+  .vita{display:grid-lanes}
+  @container (min-width:780px){
+    .vita>.v-card{grid-column:1}
+    .vita>:is([data-sec=vedere],[data-sec=obiettivi]),.vita[data-vuote]>[data-sec=scade]{grid-column:2}
+    .vita[data-vuote]>[data-sec=vedere]{grid-column:1}
+    .vita[data-vuote=due]>[data-sec=obiettivi]{order:1}
+  }
+}
+.v-card{display:flex;flex-direction:column;min-width:0;padding:16px 18px}
+.o-h{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:15px;font-weight:600}
+.o-h .o-go{display:flex;align-items:center;flex:1;font-weight:600}
+.o-h .o-go::after{flex:none;width:14px;height:14px;margin:0 -2.5px 0 auto;color:var(--muted)} /* in colonna con le frecce delle righe */
+/* se a destra c'è un dato la freccia sta accanto al titolo */
+.o-h .o-go:not(:last-child){flex:none}
+.o-h .o-go:not(:last-child)::after{margin:0 0 0 4px}
+.o-h .o-go+*{margin-left:auto}
+.o-h .o-count{flex:none;font-size:13.5px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.o-h .o-count.o-late{color:var(--late)}
+.o-h .o-more{margin:0 -12px 0 auto}
+.v-verdict{margin:6px 0 4px;font-size:20px;font-weight:600;line-height:1.3;text-wrap:balance}
+.v-foot{margin:auto 0 0;padding-top:8px}
+.v-foot .btn-link+.btn-link{margin-left:18px}
+.v-card .v-full{margin-top:16px}
+.v-card .v-full .o-sec+.o-sec{margin-top:16px}
+/* «Come sto»: anello grande a sinistra, frase e righe accanto */
+.v-card[data-sec=sto]:has(.sl-ring){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:center}
+.v-card[data-sec=sto]:has(.sl-ring)>.o-h{grid-column:1/-1}
+.v-card[data-sec=sto]:has(.sl-ring) .v-sto{display:contents}
+.v-card[data-sec=sto] .sl-ring{grid-row:2/4;width:108px;height:108px}
+.v-card[data-sec=sto] .sl-ring b{font-size:34px}
+/* finestra stretta: la frase va a capo sotto il testo, non sotto l'icona */
+.v-card[data-sec=sto] .o-row .o-t{padding-left:29px;white-space:normal;text-wrap:pretty}
+.v-card[data-sec=sto] .o-row .o-t>.o-ic{margin-left:-29px}
+.v-card .o-rate{margin-left:auto}
+/* su cosa spingere, dalla nota del giorno */
+.v-push{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:10px 0 4px;padding:10px 14px;border-radius:var(--r-in);background:var(--field)}
+.v-push .o-go-r{flex:0 1 auto;align-items:center;gap:3px}
+.v-push-s{flex-basis:100%;font-size:13.5px;color:var(--muted)}
+/* le poche abitudini da spuntare */
+.v-habs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px}
+.v-hab .g-tick{width:18px;height:18px}
+.v-hab .g-tick .ic{width:12px;height:12px}
+.v-hab.on{background:transparent;color:var(--muted)}
+.v-hab.v-hab-n{padding:0;background:none;cursor:default}
+.v-hab-n .o-num input{width:64px}
+.v-back{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px}
+/* la linea del giorno: adesso in testa, sotto i blocchi colorati per tipo, il passato velato e l'ago */
+.ol-wrap{margin:0 0 16px;padding:14px 18px 12px}
+.ol-wrap .o-line{display:flex;flex-direction:column;margin:0}
+.ol-cap{order:-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 12px}
+.ol-name{font-size:20px;font-weight:600}
+.ol-name .o-ic{width:22px;height:22px;margin-right:9px;vertical-align:-4px;color:var(--k,var(--muted))}
+.ol-left{font-variant-numeric:tabular-nums}
+.ol-next{color:var(--muted)}
+.ol-next time{font-variant-numeric:tabular-nums}
+.ol-btn{align-self:center;margin-left:auto}
+.ol-btn.on b{font-variant-numeric:tabular-nums}
+.ol-track{position:relative;height:30px;border-radius:10px;background:var(--field)}
+.ol-seg{position:absolute;top:4px;bottom:4px;border:0;padding:0;border-radius:6px;cursor:default}
+.ol-seg.t-studio{background:var(--t-studio)}
+.ol-seg.t-allenamento{background:var(--t-allen)}
+.ol-seg.t-pasto{background:var(--t-pasto)}
+.ol-seg.t-routine{background:var(--t-routine)}
+.ol-seg.t-altro{background:var(--ink)}
+.ol-seg:hover,.ol-seg:focus-visible{z-index:3;outline:2px solid var(--ink);outline-offset:1px}
+.ol-tip{visibility:hidden;pointer-events:none;position:absolute;bottom:calc(100% + 10px);left:50%;z-index:5;transform:translateX(-50%);padding:6px 11px;border-radius:12px;background:var(--glass-opaque);box-shadow:var(--float);color:var(--ink);font-size:13.5px;font-weight:500;white-space:nowrap}
+.ol-tip time{margin-right:6px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ol-tip.ol-tip-r{left:auto;right:0;transform:none}
+.ol-tip.ol-tip-l{left:0;transform:none}
+.ol-seg:hover .ol-tip,.ol-seg:focus-visible .ol-tip{visibility:visible}
+.ol-past{position:absolute;left:0;top:0;bottom:0;z-index:2;border-radius:10px 0 0 10px;background:rgba(0,0,0,.46);pointer-events:none;transition:width 1s linear}
+.ol-past.full{border-radius:10px}
+.ol-now{position:absolute;top:-4px;bottom:-4px;z-index:4;width:4px;margin-left:-2px;border-radius:99px;background:var(--ink);box-shadow:0 0 0 2px var(--glass-opaque);pointer-events:none;transition:left 1s linear}
+.ol-scale{position:relative;height:20px}
+.ol-scale span{position:absolute;top:5px;transform:translateX(-50%);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ol-scale span.end{transform:translateX(-100%)}
+.ol-scale span.start{transform:none}
+.o-draw .ol-track{animation:olWipe .9s var(--ease)}
+@keyframes olWipe{from{clip-path:inset(-12px 100% -12px 0)}to{clip-path:inset(-12px 0 -12px 0)}}
+/* due colonne «Adesso» e «Stato» */
+.o-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:1200px){
+  /* da 1200 px: sotto, la barra laterale larga 212 px farebbe uscire di lato la colonna destra */
+  .o-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+}
+.o-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* Oggi: le due colonne finiscono pari. Con lo Studio a sinistra «Abitudini» e «Stasera» passano sotto a tutta larghezza;
+   con la revisione della domenica, che è alta, restano a sinistra e ci va anche «Mangiare» */
+@supports (display:grid-lanes){
+  @media (min-width:1200px){
+    #glance .o-grid{display:grid-lanes}
+    #glance .o-col{display:contents}
+    #glance .o-left>*{grid-column:1}
+    #glance .o-right>*{grid-column:2}
+    #glance .o-grid:has(.o-review) [data-sec=mangiare]{grid-column:1}
+    #glance .o-grid:has(>.o-left>[data-sec=studio]):not(:has(.o-review))>.o-left>:is(.o-habits,.stasera){grid-column:1/-1;order:1}
+  }
+}
+/* sotto un elenco bastano 12 px (l'ultima riga ha già la sua aria), sotto il resto 16 */
+.o-sec{margin:0;padding:16px 18px 12px}
+.o-sec:has(>:not(.o-list,.pp):last-child){padding-bottom:16px}
+.o-area{margin:12px 0 2px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.o-habits>[data-area]{--accent:var(--ac)}
+/* dove c'è posto le righe corte vanno su due colonne */
+.o-habits{container:abitudini/inline-size}
+@container abitudini (min-width:760px){
+  .o-habits:not(.full) .o-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
+  .o-habits:not(.full) .o-row:nth-child(odd):nth-last-child(2)::after{display:none}
+}
+.o-top,p.o-ieri,.o-alink{display:flex;align-items:center;min-height:44px;margin:0;padding:8px 18px}
+.o-top{flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}
+.o-focus{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;margin:0;padding:0}
+.o-focus li{display:flex;align-items:baseline;gap:7px;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-focus b{font-family:var(--num);font-size:17px;color:var(--muted)}
+.o-where{display:flex;flex-wrap:wrap;gap:6px;margin:0;font-size:13.5px;color:var(--muted)}
+.o-ieri{display:flex;align-items:center;gap:10px;margin:0}
+.o-ieri .ic{width:20px;height:20px;color:var(--k)}
+.o-evening{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:8px 18px;font-weight:600}
+.o-evening .ic{width:20px;height:20px;color:var(--k,var(--a-sonno))}
+.o-evening .o-ieri{margin-left:auto;font-weight:400}
+.o-alink .btn-link{display:inline-flex;align-items:center;gap:10px}
+.o-alink .ic{width:20px;height:20px;color:var(--k,var(--a-fare))}
+.o-alink .more::after{margin-left:-6px}
+.o-quick{padding:5px}
+.o-quick input{display:block;width:100%;padding:0 13px;border-radius:99px;background:transparent}
+.o-quick input:placeholder-shown{text-overflow:ellipsis} /* il segnaposto di Chiedi è lungo, nella colonna stretta finisce coi puntini */
+.o-err{margin:6px 0 0}
+/* «Chiedi»: la risposta sotto il campo. Che cosa ha capito e da quando ci sono i dati in grigio, il numero grande */
+.o-answer{padding:14px 18px 16px;font-size:15px;line-height:1.4}
+.o-answer p{margin:0}
+.o-answer>.btn-x{float:right;margin:0 0 4px 12px}
+.an-got,.an-cover{font-size:13.5px;color:var(--muted)}
+.an-got+.an-txt{margin-top:4px}
+.an-txt b{display:block;font-family:var(--num);font-size:28px;font-weight:600;line-height:1.2}
+.an-rows{list-style:none;margin:8px 0 0;padding:0}
+.an-rows li{display:flex;gap:12px;padding:3px 0}
+.an-rows span:first-child{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.an-rows span:last-child{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+.o-answer .an-cover{margin-top:8px}
+/* «Schemi» e la riga della ripresa in Allenamento: frasi intere, vanno a capo */
+.sc-t{flex:1 1 auto;min-width:0}
+.sc-t small,.sc-t>span{display:block;margin-top:2px}
+.sc-t small{font-size:13.5px;color:var(--muted)}
+.o-right [data-sec=allenamento] .o-row:has(>.o-time:empty){--in-a:0px} /* ora vuota e nascosta: la linea parte dal testo */
+.o-review{display:flex;flex-direction:column;gap:12px;margin:0}
+.o-review>.btn{align-self:flex-start;margin-left:-12px}
+.o-pill-ok{background:var(--fill2)}
+.o-row .o-pill,.o-row .yesno{margin-left:auto}
+.o-row .o-pill+.o-btns,.o-row .o-pill+.yesno,.o-row .o-pill+.o-aside,.o-row .o-pill~.yesno{margin-left:0}
+.o-row .yn{height:28px;min-width:0;padding:0 12px}
+.o-yn{display:inline-flex;gap:6px}
+.o-row .o-yn .yn{width:30px;padding:0}
+.o-right .o-time:empty{display:none}
+/* barre sottili (Studio, Mangiare) */
+.o-barrow .o-t{flex:0 0 auto;width:140px}
+.o-bar{flex:1 1 auto;min-width:60px}
+[data-sec=studio],[data-sec=studio-sett]{--accent:var(--a-studio)}
+[data-sec=allenamento]{--accent:var(--a-allen)}
+[data-sec=mangiare]{--accent:var(--a-pasto)}
+[data-sec=mangiare] .o-row:has(.gi-kcal){--bar:var(--a-fare)}
+/* le due barre finiscono allo stesso punto, anche quando le kcal hanno una fascia */
+[data-sec=mangiare] .o-list{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;column-gap:10px}
+[data-sec=mangiare] .o-row{grid-column:1/-1}
+[data-sec=mangiare] .o-barrow{display:grid;grid-template-columns:subgrid}
+.o-n{flex:none;min-width:86px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.o-n small{font-size:13.5px;font-weight:400;color:var(--muted)}
+.o-gap{flex:none;width:52px;text-align:right;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.o-lbl{display:inline-flex;align-items:center}
+.o-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.o-run{display:inline-flex;align-items:center;gap:8px}
+.o-run b{font-variant-numeric:tabular-nums}
+.subj{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.subj select{height:28px;padding:0 26px 0 12px;border-radius:99px;font-size:13.5px}
+.o-lab{font-size:13.5px;color:var(--muted)}
+.o-habits.full .habits{margin:0}
+/* Prossimi 7 giorni, esami, energia (sezioni di Agenda) */
+.o-delta{font-weight:600;font-variant-numeric:tabular-nums}
+/* guadagno bianco, perdita grigio azzurro: il verso lo dice il segno, mai rosso e verde */
+.o-delta.dn{color:var(--loss)}
+.o-when{margin-left:-6px;font-size:13.5px;color:var(--muted)}
+.o-chips{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow:hidden}
+.o-chip{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;background:var(--fill);font-size:13.5px;white-space:nowrap}
+.o-chip>span{overflow:hidden;text-overflow:ellipsis}
+.o-chip time{flex:none;font-variant-numeric:tabular-nums}
+.o-chip .o-ic{flex:none;width:15px;height:15px;color:var(--k,var(--ink))}
+.o-chip.o-trip,.o-chip.o-fix{flex-shrink:0}
+.o-more-n{flex:none;align-self:center;padding:0 2px;font-size:13.5px;color:var(--muted)}
+.o-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:10px 0 8px}
+.o-tile{display:flex;flex-direction:column;min-width:0;padding:12px 14px;border-radius:var(--r-in);background:var(--field)}
+.o-tile b{font-size:28px;line-height:1.1;letter-spacing:-.012em}
+.o-tile small{font-size:13.5px;color:var(--muted)}
+.o-tile span{margin-top:4px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* un esame solo: il nome a sinistra e i giorni a destra, su una riga */
+.o-tile:only-child{flex-direction:row;align-items:baseline;gap:6px}
+.o-tile:only-child span{order:-1;flex:1;margin:0}
+.o-stats{flex-wrap:wrap;gap:4px 20px}
+.o-stat{font-size:13.5px;color:var(--muted);white-space:nowrap}
+.o-stat b{margin-right:4px;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.o-below{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.o-below>.card,.o-below>.od,.o-below>.vac-banner,.o-below>.xp-chips{margin:0}
+/* gli XP del giorno in una capsula sola, non capsule dentro una capsula */
+.view>.xp-chips,.o-below>.xp-chips{width:fit-content;max-width:100%;gap:4px 18px;padding:9px 18px;border-radius:19px}
+.view>.xp-chips>.chip,.o-below>.xp-chips>.chip{height:20px;padding:0;background:none;font-size:13.5px}
+.o-story{display:flex;align-items:baseline;gap:10px;margin:16px 0 0;padding:12px 18px;font-size:13.5px}
+.o-story-t{flex:1}
+.o-story-src{color:var(--muted)}
+/* movimento che risponde: la spunta entra, la riga va a «fatta», «altri N» si apre */
+.o-just .g-tick{animation:tickPop .35s var(--ease)}
+.o-row.o-just.done .o-t{animation:oFade .45s ease-out both}
+@keyframes oFade{from{color:var(--ink);text-decoration-color:transparent}to{color:var(--muted);text-decoration-color:var(--faint)}}
+.o-reveal{overflow:hidden;animation:oReveal .35s var(--ease) both}
+@keyframes oReveal{from{max-height:0;min-height:0;padding-top:0;padding-bottom:0;opacity:0}to{max-height:52px;opacity:1}}
+@media (prefers-reduced-motion:reduce){.o-draw .ol-track{animation:none}.ol-now,.ol-past,.o-bar i{transition:none}.o-just .g-tick,.o-row.o-just.done .o-t,.o-reveal{animation:none}}
+/* «altri N» in fondo a un elenco */
+.g-more{padding:6px 0}
+.o-row:has(+.g-more)::after{display:none}
+#set-agenda .sub-h{margin:16px 0 4px}
+
+/* ---------- Giorni passati e abitudini: un gruppo per area, righe con il cerchio ---------- */
+.area-group{--accent:var(--ac);margin:0 0 16px;padding:14px 18px 6px}
+.area-head{display:flex;align-items:center;gap:14px;margin:0 0 4px}
+.area-head h3{font-size:15px}
+.hicon.area-ic{width:26px;height:26px}
+.area-lv{position:relative;overflow:hidden}
+.area-lv i{position:absolute;left:0;bottom:0;height:2px;background:var(--ac)}
+.area-count{margin-left:auto;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.area-count.all{color:var(--ink);font-weight:600}
+.hrow{--in:40px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:48px;padding:8px 0}
+/* mancata: spenta, mai barrata (barrata vuol dire fatta) */
+.hrow.st-missed .hname{color:var(--muted)}
+.hrow.st-skipped .hctl{color:var(--faint)}
+/* simbolo di un'abitudine dentro una riga: colorato, senza riquadro */
+.hicon{flex:none;display:grid;place-items:center;width:28px;height:28px}
+.hicon .ic{width:24px;height:24px;color:var(--ac)}
+.hicon svg.gi{color:var(--k,var(--ac))}
+.hicon.sm{width:22px;height:22px}
+.hicon.sm .ic{width:19px;height:19px}
+.hicon.lg{width:44px;height:44px}
+.hicon.lg .ic{width:38px;height:38px}
+.hinfo{flex:1 1 200px}
+.hname{font-size:15px;line-height:1.5;font-weight:500}
+.hname>span:first-child{margin-right:4px}
+.hname>.tag,.hname>.chip{margin:1px 0;vertical-align:middle}
+.hmeta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;margin-top:1px;font-size:13.5px;color:var(--muted)}
+.hinfo .mini-bar{margin:6px 0 4px}
+/* la barra ha il colore dell'icona della sua riga */
+.hrow:has(.gi-proteine){--accent:var(--a-pasto)}
+.hrow:has(.gi-kcal){--accent:var(--a-fare)}
+.hrow:has(.gi-acqua){--accent:var(--a-studio)}
+.hrow:has(.gi-sonno){--accent:var(--a-sonno)}
+.hmeta .sep,.nh-extra .sep,.ieri-line .sep{margin:0 6px;color:var(--faint)}
+.hmeta .ic{width:15px;height:15px;color:var(--k,var(--muted))}
+.streak-txt,.nmt-txt,.skip-txt,.note-txt{display:inline-flex;align-items:center;gap:4px}
+.nmt-txt{align-items:flex-start;color:var(--late)}
+.nmt-txt .ic{margin-top:.2em}
+/* pagina stretta: l'avviso sta su una riga sua, così nessuna riga finisce con un punto */
+@media (max-width:1000px){.hmeta>.nmt-txt{flex-basis:100%}.hmeta>.nmt-txt+.sep,.hmeta>.sep:has(+.nmt-txt){display:none}}
+.hctl{display:flex;align-items:center;gap:10px;flex:none}
+.hacts{display:flex;gap:2px;flex:none;margin:0 -9px 0 auto}
+.btn-act{height:28px;padding:0 9px;font-size:13.5px;gap:5px;background:transparent}
+.btn-act .ic{width:15px;height:15px}
+.btn-act:disabled{opacity:.3}
+.btn-act.on,.btn-act.open{background:var(--fill)}
+.btn-act.open:last-child{background:transparent}
+.hbody{flex-basis:100%;display:flex;flex-direction:column;gap:8px}
+/* il campo parte dove parte il testo della riga; il bottone che salva sta per ultimo */
+.hbody:has(>.row-edit){padding-left:var(--in)}
+.row-edit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:4px}
+.row-edit input{flex:1 1 260px}
+.row-edit .btn:not(.btn-ghost){order:1}
+.row-edit .hint{flex-basis:100%;margin:0;order:2}
+.timer-btn{gap:7px;font-variant-numeric:tabular-nums}
+.timer-btn .ic{color:var(--k,var(--ink))}
+.timer-btn.on,.timer-btn.paused{background:var(--fill2);font-weight:600}
+.avoid{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.clean{display:flex;flex-direction:column;align-items:center;min-width:64px;line-height:1}
+.clean b{font-size:28px}
+.clean span{margin-top:4px;font-size:13.5px;color:var(--muted)}
+.daynote-card{margin-top:16px}
+.auto-hint{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.diary-txt,.pend-txt{color:var(--ink);font-weight:500}
+/* prima della data di inizio */
+.start-card{display:flex;align-items:center;gap:18px;margin:0 0 16px}
+.start-ic .ic{--t:52px}
+.start-txt h3{font-size:20px}
+.start-txt p{margin:4px 0 0}
+/* «Ieri sera» e «Stasera» */
+.ieri{margin:0 0 16px}
+.ieri.collapsed{padding:10px 18px}
+.ieri-head{display:flex;align-items:center;gap:10px}
+.ieri-title{display:flex;flex-direction:column;line-height:1.3}
+.ieri-title span{font-size:13.5px;color:var(--muted)}
+.ieri-head .chip,.ieri-head .btn{margin-left:auto}
+.ieri-line{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;margin-top:8px}
+.ieri-sum.st-done{color:var(--ink)}
+.ieri-sum.st-missed,.ieri-sum.st-skipped,.ieri-sum.st-vacation{color:var(--muted)}
+.ieri-rows{margin-top:8px}
+.ieri-night{display:grid;gap:8px;margin-top:12px}
+.ieri-src{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--muted)}
+.ieri-src .ic{width:17px;height:17px;color:var(--k)}
+.night{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:12px 10px}
+.night-c{display:flex;flex-direction:column;min-width:0}
+.night-c>span{font-size:13.5px;color:var(--muted)}
+.night-c b{font-size:20px}
+.night-c b small{font-size:13.5px;font-weight:400}
+.stasera{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px;padding:6px 18px}
+.o-col>.stasera{margin:0}
+.stasera-lbl{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.stasera-lbl .ic{width:20px;height:20px;color:var(--k)}
+.st-box{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hollow);color:var(--bg)}
+.st-box .ic{width:12px;height:12px}
+.st-pill.on .st-box{background:var(--a-sonno);box-shadow:none}
+.st-note{color:var(--muted)}
+.st-note small{font-size:13.5px}
+
+/* % del giorno per area e striscia della settimana */
+.od{margin:0 0 16px}
+.od-h{margin:0 0 12px;font-size:15px;font-weight:600}
+.od-top{display:grid;grid-template-columns:auto 1fr;gap:14px 26px;align-items:center}
+.od-ring{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:112px}
+.od-ring .ring{width:96px;height:96px}
+.od-ring .ring-txt{flex-direction:column;line-height:1.15}
+.od-ring .ring-txt b{font-size:24px}
+.od-ring .ring-txt .ic{width:32px;height:32px}
+.od-cap{font-size:13.5px;color:var(--muted);text-align:center}
+.od-cap.good,.od-cap.full{color:var(--ink)}
+.od-areas{display:flex;flex-direction:column;gap:2px;margin-right:-8px}
+.od-area{display:grid;grid-template-columns:minmax(130px,auto) 1fr 44px 48px;grid-template-rows:minmax(30px,auto);align-items:center;gap:2px 12px;padding:2px 8px;border-radius:var(--r-sm);cursor:pointer}
+.od-area:hover{background:var(--veil)}
+.od-name{display:flex;align-items:center;gap:9px;padding:0;border:0;background:none;color:var(--ink);font-size:15px;text-align:left;cursor:pointer}
+.od-bar{--bar:var(--ac)}
+.od-bar>i{position:absolute;left:0;top:0}
+.od-bar>.od-part{opacity:.45}
+.od-bar.off{opacity:.5}
+.od-bar.extra i{opacity:.5}
+.od-n,.od-pct{text-align:right;font-variant-numeric:tabular-nums}
+.od-n{font-weight:600}
+.od-n.none{font-weight:400;color:var(--faint)}
+.od-pct{font-size:13.5px;color:var(--muted)}
+.od-extra{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-bottom:4px}
+.od-chips{display:contents}
+.od-timer{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--ink);font-size:13.5px;font-variant-numeric:tabular-nums;cursor:pointer}
+.od-timer .ic{width:15px;height:15px}
+.od-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.od-day{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 12px;border:0;border-radius:var(--r-in);background:none;color:var(--ink);cursor:pointer}
+.od-day:hover:not(:disabled){background:var(--veil)}
+.od-day:disabled{opacity:.5;cursor:default}
+.od-day .ring{width:36px;height:36px}
+.od-day:not(.k-day) .ring-fg{display:none}
+.od-day .ring-txt .ic{width:16px;height:16px}
+.od-wd{font-size:13.5px;font-weight:500}
+.od-dn{font-size:12.5px;font-variant-numeric:tabular-nums}
+.od-day.sel{background:var(--fill2)}
+.od-day.today::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink)}
+.od-day.wait .ring-bg{stroke-dasharray:4 3}
+
+/* giornata: anello delle 24 ore e blocchi del giorno con gli orari */
+.gd{margin:0 0 16px}
+.gd-h{margin:0 0 12px;font-size:15px;font-weight:600}
+.gd-top{display:grid;grid-template-columns:auto 1fr;gap:14px 26px;align-items:start}
+.gd-24{position:relative;width:176px;height:176px;justify-self:center}
+.gd-24 svg{width:100%;height:100%}
+.gd-track{fill:none;stroke:var(--track);stroke-width:10}
+.gd-tick{stroke:var(--faint);stroke-width:1.5;stroke-linecap:round}
+.gd-arc{fill:none;stroke:var(--ac);stroke-width:10}
+.gd-arc.pending{opacity:.45}
+.gd-arc.missed{stroke:var(--loss);opacity:.5}
+.gd-arc.skipped{stroke-dasharray:3 3;opacity:.6}
+.gd-arc.open{stroke:var(--rule2)}
+.gd-hand{stroke:var(--ink);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 1.5px var(--glass-opaque)) drop-shadow(0 0 1px var(--glass-opaque))}
+.gd-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;pointer-events:none}
+.gd-center b{font-size:24px}
+.gd-center span{max-width:104px;font-size:13.5px;line-height:1.25;color:var(--muted)}
+.gd-list{list-style:none;margin:0 -10px 0 0;padding:0} /* l'evidenza della riga in corso sporge di 10 px, i comandi restano in linea con le altre card */
+.gd-blk{--in:138px;display:grid;grid-template-columns:86px auto 1fr auto;align-items:center;gap:4px 10px;min-height:38px;padding:6px 10px}
+.gd-blk::after{right:10px}
+.gd-blk.now{border-radius:var(--r-sm);background:var(--fill)}
+.gd-blk.now .gd-time,.gd-blk.now .gd-note{color:var(--ink)}
+.gd-blk.st-done .gd-name{color:var(--muted)}
+.gd-blk.st-missed .gd-time{color:var(--loss)}
+.gd-blk.st-open{color:var(--muted)}
+.gd-time{font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.gd-info{min-width:0}
+.gd-name{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:15px}
+.gd-note{margin-top:1px;font-size:13.5px;line-height:1.3;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gd-ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
+.gd-num{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.gd-bar{width:70px}
+.gd-set{padding:12px 0 9px}
+.gd-set input[type=number]{width:72px}
+.gd-at summary{font-size:13.5px;color:var(--muted)}
+
+/* ==================== Scheda: Allenamento ==================== */
+/* sessione del giorno, settimana, piano di corsa */
+.tr-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tr-title{flex:1;min-width:0}
+.tr-title h2{font-size:20px;font-weight:600}
+.tr-title p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.tr-warns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tr-warn{height:26px;padding:0 11px;font-size:13.5px}
+.tr-cards{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px;margin-top:16px}
+.tr-card{display:flex;flex-direction:column;gap:8px}
+.tr-card-h{order:-2;display:flex;align-items:center;gap:12px}
+.tr-card-t{flex:1;min-width:0}
+.tr-card-t h4{font-size:13.5px;font-weight:400;color:var(--muted)}
+.tr-card-t b{font-size:17px}
+.tr-meta{order:-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13.5px;color:var(--muted)}
+.tr-st{display:inline-block;font-weight:600;color:var(--ink)}
+.tr-st::first-letter{text-transform:uppercase}
+.tr-st.st-missed,.tr-st.st-vacation{color:var(--muted)}
+.tr-pace{margin:0;font-size:13.5px;color:var(--muted);text-wrap:pretty}
+.tr-actual{display:flex;align-items:center;gap:7px;margin:0;font-variant-numeric:tabular-nums}
+.tr-actual .ic{width:18px;height:18px;color:var(--forza)}
+.tr-alt{align-self:flex-start}
+.tr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr auto;align-items:start;gap:16px;margin-top:16px}
+.tr-grid:has(>.tr-event){grid-template-rows:1fr auto auto}
+.tr-grid>.card{margin-top:0}
+.tr-grid>.tr-week{display:flex;flex-direction:column;align-self:stretch}
+.tr-grid>.tr-month{grid-area:1/2/span 2}
+.tr-grid:has(>.tr-event)>.tr-month{grid-row-end:span 3}
+.tr-grid>.tr-plan{grid-column:1/-1;order:1}
+.tr-grid .tr-head>.btn-icon{order:1}
+.tr-grid .tr-title{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.tr-grid .tr-title h3{display:flex;align-items:center;gap:10px}
+.tr-grid .tr-title p{margin:0}
+.tr-days{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-content:center;gap:4px;margin-top:14px}
+.tr-cell{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px 13px;border:0;border-radius:var(--r-in);background:none;color:var(--ink);cursor:pointer;transition:background-color .2s}
+.tr-cell:hover:not(:disabled){background:var(--veil)}
+.tr-cell:disabled{color:var(--muted);cursor:default}
+.tr-cell.sel{background:var(--fill2)}
+.tr-wd{padding:0 7px;border-radius:99px;font-size:13.5px;line-height:20px;font-variant-numeric:tabular-nums}
+.tr-cell.today .tr-wd{background:var(--ink);color:var(--bg);font-weight:600}
+.tr-ppl{font-size:15px;font-weight:600}
+.tr-crun{font-size:13.5px;font-variant-numeric:tabular-nums}
+.tr-dots{display:flex;gap:5px;height:9px}
+.tr-dot{box-sizing:border-box;width:9px;height:9px;border:1.5px solid transparent;border-radius:50%}
+.tr-dot.st-done{background:var(--forza);border-color:var(--forza)}
+.tr-dot.st-missed{border-color:var(--loss)}
+.tr-dot.st-pending{border-style:dotted;border-color:var(--muted)}
+.tr-dot.st-skipped{border-style:dashed;border-color:var(--faint)}
+.tr-dot.st-vacation{border-style:dashed;border-color:var(--strava)}
+.tr-dot.st-none,.tr-dot.st-notRequired{display:none}
+.tr-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:12px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tr-sum:has(>.btn){position:relative;min-height:28px;padding-right:112px}
+.tr-sum>.btn{position:absolute;top:50%;right:0;transform:translateY(-50%)}
+.tr-prog{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 12px}
+.tr-bar{flex:1;min-width:160px}
+.tr-maint{margin:0 0 10px;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.tr-plan .tr-table{width:calc(100% + 20px);margin:0 -10px}
+.tr-plan .tr-table :is(th,td):first-child{padding-left:10px;background-position:100% 100%;background-size:calc(100% - 10px) var(--hair)}
+.tr-plan .tr-table :is(th,td):last-child{padding-right:10px;text-align:right;background-size:calc(100% - 10px) var(--hair)}
+.tr-table tr.cur td{background-color:var(--fill);background-image:none;color:var(--ink);font-weight:600}
+.tr-table tr.cur td:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.tr-table tr.cur td:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0}
+.tr-plan .tr-table th:nth-child(n+3):nth-child(-n+5){padding-left:33px}
+.tr-pc b{display:inline-block;width:18px;margin-right:5px;border-radius:50%;font-size:11px;line-height:18px;text-align:center;color:var(--ink)}
+.tr-pc:not(.st-done,.st-missed) b{box-sizing:border-box;height:18px;border:1.5px dotted var(--muted);font-size:0;vertical-align:middle}
+.tr-pc.st-vacation b{border-style:dashed;border-color:var(--strava)}
+.tr-pc.st-done b{background:var(--forza);color:var(--bg);font-weight:700}
+.tr-pc.st-missed b{box-shadow:inset 0 0 0 1.5px var(--loss)}
+.tr-tot{margin:10px 0 0;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tr-event p{margin:0}
+.tr-rules summary{font-weight:600}
+.tr-rules ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+.tr-ready{display:flex;align-items:flex-start;gap:10px;margin:14px 0 0}
+.tr-ready .ic{flex:none;width:20px;height:20px;margin-top:1px;color:var(--garmin)}
+.tr-ready span.muted{display:block;font-size:13.5px}
+.tr-garmin{display:flex;align-items:flex-start;gap:7px;margin:0;font-size:13.5px;font-variant-numeric:tabular-nums;text-wrap:pretty}
+.tr-garmin .ic{flex:none;width:16px;height:16px;margin-top:2px;color:var(--garmin)}
+.tr-garmin>span>span{display:block}
+.tr-sum-g{margin-top:6px;color:var(--muted)}
+
+/* calendario del mese: un cerchio per giorno, stessi segni dei puntini della settimana; metà = anello chiuso a metà */
+.tm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;gap:4px 2px;margin-top:12px}
+.tm-wd{padding-bottom:2px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.tm-day{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;transition:background-color .2s}
+.tm-day:hover:not(:disabled){background:var(--veil)}
+.tm-day:disabled{cursor:default}
+.tm-day.sel{background:var(--fill2)}
+.tm-c{position:relative;box-sizing:border-box;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1.5px solid transparent;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tm-day.today .tm-c{outline:2px solid var(--ink);outline-offset:2px}
+.tm-day.st-done .tm-c{background:var(--a-allen);border-color:var(--a-allen);color:var(--bg);font-weight:600}
+.tm-day.st-part .tm-c{font-weight:600}
+.tm-day.st-part .tm-c::before,.tm-k.st-part::before{content:"";position:absolute;inset:-1.5px;border-radius:50%;background:conic-gradient(var(--a-allen) 50%,color-mix(in srgb,var(--a-allen) 26%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),var(--bg) calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),var(--bg) calc(100% - 4px))}
+.tm-day.st-missed .tm-c{border-color:var(--loss)}
+.tm-day.st-planned .tm-c{border-style:dotted;border-color:var(--muted)}
+.tm-day.st-skip .tm-c{border-style:dashed;border-color:var(--faint)}
+.tm-day.st-vac .tm-c{border-style:dashed;border-color:var(--a-progetto)}
+.tm-day.st-rest .tm-c{color:var(--muted)}
+.tm-day.st-off{opacity:.4}
+.tm-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:13.5px;color:var(--muted)}
+.tm-leg span{display:inline-flex;align-items:center;gap:6px}
+.tm-k{position:relative;box-sizing:border-box;display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid transparent}
+.tm-k.st-done{background:var(--a-allen);border-color:var(--a-allen)}
+.tm-k.st-missed{border-color:var(--loss)}
+.tm-k.st-planned{border-style:dotted;border-color:var(--muted)}
+.tm-sum{gap:4px 18px;margin-bottom:0}
+.tm-sum .sep{display:none}
+
+/* card «Palestra»: quattro intensità dello stesso verde; i numeri stanno nell'elenco, la sagoma è un disegno in più */
+.gy-h{font-size:15px;font-weight:600}
+.gy-sum{margin:3px 0 0;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.gy-sum b{color:var(--ink)}
+.gy-note{margin:6px 0 0}
+.gy-ex{margin:10px 0 0}
+.gy-row{--in:32px;display:grid;grid-template-columns:22px minmax(130px,1fr) minmax(0,2.4fr);align-items:baseline;gap:4px 10px;padding:9px 0}
+.gy-row.ss{--in:32px;grid-template-columns:10px minmax(130px,1fr) minmax(0,2.4fr);padding-left:12px}
+.gy-row.ss::before{content:"";position:absolute;left:0;top:-1px;bottom:0;width:3px;border-radius:99px;background:var(--a-allen)}
+.gy-row.ss.first::before{top:8px}
+.gy-row.ss.last::before{bottom:8px}
+.gy-row.ss:not(.last)::after{display:none}
+/* senza superserie niente colonna delle lettere: i nomi cominciano dal margine della lastra */
+.gy-ex:not(:has(.ss)) .gy-row{--in:0px;grid-template-columns:minmax(130px,1fr) minmax(0,2.4fr)}
+.gy-ex:not(:has(.ss)) .gy-let{display:none}
+.gy-let,.gy-n{font-weight:600}
+.gy-n small{display:block;font-size:13.5px;font-weight:400;color:var(--muted)}
+.gy-sets{display:flex;flex-wrap:wrap;gap:6px;font-variant-numeric:tabular-nums}
+.gy-s{padding:2px 10px;border-radius:99px;background:var(--fill);white-space:nowrap}
+.gy-s.warm{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 var(--hair) var(--rule2)}
+.gy-s i{font-style:normal;font-weight:600}
+.gy-cols{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px 36px;margin-top:18px;padding-top:18px}
+.gy-cols::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--hair);background:var(--rule)}
+.gy-wk{display:flex;align-items:center;gap:8px}
+.gy-wk>div{flex:1;min-width:0}
+.gy-wk>.btn-icon,.rn-head>.btn-icon{order:1}
+.gy select{width:100%;height:38px;margin:8px 0 14px}
+.gy-body{display:flex;align-items:center;gap:22px;margin-top:12px}
+.gy-fig{display:flex;gap:10px;flex:0 0 54%}
+.gy-fig figure{flex:1;margin:0;text-align:center}
+.gy-fig svg{display:block;width:100%;height:auto;max-height:340px}
+.gy-fig figcaption{margin-top:4px;font-size:13.5px;color:var(--muted)}
+.gm-body{fill:var(--ink);stroke:var(--ink);stroke-width:.6;opacity:.1}
+.gm{stroke:var(--field);stroke-width:.8}
+.gm.l0,.gy-k.l0{fill:var(--track);background:var(--track)}
+.gm.l1,.gy-k.l1{fill:color-mix(in srgb,var(--a-allen) 40%,var(--glass-opaque));background:color-mix(in srgb,var(--a-allen) 40%,var(--glass-opaque))}
+.gm.l2,.gy-k.l2{fill:color-mix(in srgb,var(--a-allen) 70%,var(--glass-opaque));background:color-mix(in srgb,var(--a-allen) 70%,var(--glass-opaque))}
+.gm.l3,.gy-k.l3{fill:var(--a-allen);background:var(--a-allen)}
+.gy-list{flex:1;min-width:0}
+.gy-list li{display:flex;align-items:center;gap:8px;padding:3px 0;line-height:1.35}
+.gy-list b{margin-left:auto;font-variant-numeric:tabular-nums}
+.gy-k{display:inline-block;flex:none;width:11px;height:11px;border-radius:50%}
+.gy-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+.gy-leg span{display:inline-flex;align-items:center;gap:6px}
+/* il numero più recente sopra il grafico, come in Salute; della linea si vede solo l'ultimo punto */
+.gy-now{align-items:baseline;margin:0 0 8px}
+.gy-now span:first-child b{font-size:28px;line-height:1.15;letter-spacing:-.012em}
+.gy-tr svg.chart .gy-pt{r:1.6px}
+.gy-tr svg.chart .gy-pt:last-of-type{r:4.5px;stroke:var(--glass-opaque);stroke-width:2.5}
+/* card «Ultima corsa»: la lunghezza della barra dice la velocità */
+.rn-head{display:flex;align-items:center;gap:8px}
+.rn-head>div{flex:1;min-width:0}
+.rn-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.rn-s b{display:block;font-size:22px;line-height:1.2;white-space:nowrap}
+.rn-s span{font-size:13.5px;color:var(--muted)}
+.rn-phrase{margin:14px 0 0;font-size:20px;line-height:1.28;font-weight:600}
+.rn-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 32px;margin-top:18px}
+.rn-km,.rn-zn{margin-top:8px}
+.rn-r{display:grid;grid-template-columns:44px minmax(0,1fr) 52px 48px;align-items:center;gap:10px;min-height:28px;font-variant-numeric:tabular-nums}
+.rn-r>:nth-child(n+3){text-align:right}
+.rn-r>span:last-child,.rn-hd{color:var(--muted)}
+.rn-hd{font-size:13.5px}
+.rn-r.tail .rn-bar{--bar:var(--t-routine)}
+/* zone di battito: dal freddo al caldo, come su Apple Watch */
+.rn-zn .rn-r:nth-child(1){--bar:var(--a-studio)}
+.rn-zn .rn-r:nth-child(2){--bar:var(--a-meta)}
+.rn-zn .rn-r:nth-child(3){--bar:var(--a-allen)}
+.rn-zn .rn-r:nth-child(4){--bar:var(--a-fare)}
+.rn-zn .rn-r:nth-child(5){--bar:var(--a-gente)}
+
+/* ==================== Scheda: Nutrizione ==================== */
+/* il giorno guardato: qui le frecce stanno su una lastra, sotto la testa della scheda */
+#view-nutrizione .day-head{margin:0 0 16px;padding:12px 18px;border-radius:var(--r);corner-shape:superellipse(1.7);background:var(--glass);box-shadow:var(--plate)}
+#view-nutrizione .day-title h2{font-size:20px;line-height:1.25;font-weight:600;letter-spacing:0}
+#view-nutrizione .day-title p{font-size:13.5px;font-weight:400;color:var(--muted)}
+#view-nutrizione .kpi-mini{padding:0 6px;background:transparent;box-shadow:none}
+/* kcal e proteine grandi, sotto i macro */
+.nut-hud{margin-bottom:16px;padding:16px 18px}
+.nh-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px 32px}
+.nh-bar{display:flex;align-items:center;gap:14px}
+.nh-bar.kcal{--bar:var(--kcal)}
+.nh-bar.prot{--bar:var(--prot)}
+.nh-ic{flex:none;display:grid;place-items:center;width:36px;height:36px}
+.nh-ic .ic{width:32px;height:32px;color:var(--k)}
+.nh-col{flex:1;display:flex;flex-direction:column;gap:7px}
+.nh-lbl{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.nh-lbl>span{display:inline-flex;align-items:center;gap:6px}
+.nh-lbl b{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.nh-lbl .nh-val{font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-.012em;color:var(--ink)}
+.nh-lbl .nh-val.nd,.nm-lbl b.nd{font-size:inherit;letter-spacing:0;font-weight:400;color:var(--muted)}
+.nh-track{height:8px;overflow:visible}
+.nh-track>i{overflow:hidden}
+.nh-bar.kcal.over .nh-track{--bar:var(--a-scade)}
+.nh-band{position:absolute;top:-3px;bottom:-3px;border-radius:5px;background:var(--rule2);pointer-events:none}
+.nh-goal{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink);pointer-events:none}
+.nh-sub{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nh-bar.ok .nh-sub span:first-child{color:var(--ink);font-weight:500}
+.nh-bar.goal-hit .nh-ic{animation:tickPop .5s var(--ease) 2}
+.nh-macros{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin-top:18px}
+.nm-row{--bar:var(--t-routine);display:flex;flex-direction:column;gap:6px}
+.nm-row.ok{--bar:var(--a-pasto)}
+.nm-row.over{--bar:var(--a-scade)}
+.nm-lbl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--muted)}
+.nm-lbl b{color:var(--ink);font-variant-numeric:tabular-nums}
+.nm-lbl b .muted{font-weight:400}
+.nm-row.over .nm-lbl b{color:var(--late)}
+.nm-warn,.fz-warn{font-size:13.5px;color:var(--late)}
+.nh-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:14px}
+.nh-extra{display:flex;flex-wrap:wrap;align-items:center;font-size:13.5px;color:var(--muted)}
+.nh-extra b{color:var(--ink)}
+.nh-foot .xp-chips{margin:0}
+/* i quattro pasti: in fila, oppure due per riga (mai tre e uno) */
+.meals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:1380px){.meals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.meal-card{display:flex;flex-direction:column;gap:8px;padding:14px 18px}
+.meal-head{display:flex;align-items:center;gap:10px;min-height:38px}
+.meal-ic{flex:none;display:grid;place-items:center}
+.meal-sum{margin-left:auto;font-size:13.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.meal-sum b{color:var(--ink)}
+.meal-sum>span{display:block;white-space:nowrap}
+/* alimento su due righe, come in Salute: nome e grammi a sinistra, kcal a destra */
+.meal-items li{position:relative}
+.meal-items li+li::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--hair);background:var(--rule);pointer-events:none}
+.meal-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:calc(100% + 16px);margin:0 -8px;padding:7px 8px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--ink);font-size:15px;line-height:1.35;text-align:left;cursor:pointer}
+.meal-item:hover{background:var(--veil)}
+.mi-n{grid-area:1/1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mi-n .muted{font-size:13.5px}
+.mi-g{grid-area:2/1;font-size:13.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mi-k{grid-area:1/2/span 2;align-self:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meal-card .empty{margin:2px 0}
+.meal-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+/* micronutrienti: verde spento finché manca qualcosa, pieno a obiettivo raggiunto, corallo oltre il massimo */
+.fz-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:13px 40px}
+.fz-row{display:grid;grid-template-columns:minmax(110px,150px) 1fr 152px;align-items:center;gap:4px 14px}
+.fz-row,.nm-grid .nm-row{--bar:color-mix(in srgb,var(--a-allen) 55%,var(--glass-opaque))}
+.fz-row.ok,.nm-grid .nm-row.ok{--bar:var(--a-allen)}
+.fz-row.over,.fz-row.over .fz-bar.max,.nm-grid .nm-row.over{--bar:var(--a-scade)}
+.fz-l{display:inline-flex;align-items:center;gap:6px}
+.fz-v{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.fz-v .muted{font-weight:400}
+.fz-warn{grid-column:1/-1;margin-top:-4px}
+.micro-more{margin-top:14px}
+.micro-more summary{padding:4px 0;font-weight:500}
+.nm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;margin-top:10px}
+/* pannello «Aggiungi»: ricerca, risultati, grammi, anteprima */
+.meal-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fs-search{display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:99px;background:var(--field);color:var(--muted)}
+.fs-search:focus-within{outline:3px solid var(--hollow)}
+.fs-search .ic{width:20px;height:20px}
+.fs-search input,.fs-search input:focus{flex:1;height:42px;padding:0;background:transparent;font-size:16px;outline:none}
+.fs-results{display:flex;flex-direction:column;gap:12px;max-height:min(46vh,460px);margin:0 -8px;padding:0 8px;overflow-y:auto}
+.fs-sec .sub-h{margin:4px 0}
+.fi-list{display:flex;flex-direction:column}
+.fs-results .fi-list{margin:0 -8px}
+.fi-row{display:flex;align-items:center;gap:4px}
+.fi-list>*{position:relative}
+.fi-list>:not(:last-child)::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:var(--hair);background:var(--rule);pointer-events:none}
+.fi{flex:1;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 8px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.fi:hover{background:var(--veil)}
+.fi-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.fi-n,.fi-s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi-s,.fi-k{font-size:13.5px;color:var(--muted)}
+.fi-k{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fi-go .ic,.fi-more .ic{width:14px;height:14px;color:var(--muted)}
+.fi-add{display:inline-flex;align-items:center;justify-content:center;min-width:76px;height:26px;padding:0 12px;border-radius:99px;background:var(--fill2);font-size:13.5px;font-weight:600;white-space:nowrap}
+.fs-online{display:flex;flex-direction:column;gap:8px}
+.fs-online .sub-h{margin:6px 0 0}
+.fs-online .status-line{margin:0}
+.fs-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fs-line.end{justify-content:flex-end}
+.fs-line .muted,.fs-100{font-size:13.5px}
+.fs-line input[type=text]{flex:1 1 220px;padding:0 14px;border-radius:99px;font-variant-numeric:tabular-nums}
+.fs-100{margin:0;color:var(--muted)}
+.fs-100 b{color:var(--ink)}
+.fs-grams{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.fs-grams input{width:112px;height:44px;text-align:right;font-family:var(--num);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.por-chips{display:flex;flex-wrap:wrap;flex:1;gap:6px}
+.chip.por{height:28px;padding:0 12px;font-size:13.5px}
+.fs-prev{padding:12px 16px;border-radius:var(--r-in);background:var(--field)}
+.pv-big{color:var(--muted)}
+.pv-big b{font-size:34px;letter-spacing:-.016em;color:var(--ink)}
+.pv-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.pv-c{font-size:13.5px;color:var(--muted)}
+.pv-c span{display:block}
+.pv-c b{margin-right:3px;font-size:20px;color:var(--ink)}
+.pv-c i{font-style:normal}
+.cf-grid,.tgt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.cf-grid .cf-wide{grid-column:1/-1}
+/* nome, marca e codice su due colonne come la porzione; gli otto valori in due file da quattro */
+.cf-grid:has(>.cf-wide){grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.cf-grid:has(>:nth-child(8)){grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.field.tgt.changed input{background:var(--fill2)}
+.goal-link{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.rate-line{margin-top:10px}
+/* «Scrivi cosa hai mangiato» e i pasti arrivati dal telefono */
+.fp{display:flex;flex-direction:column;gap:10px}
+.fp-line{display:flex;gap:8px}
+.fp input[type=text]{height:42px}
+.fp-line input[type=text]{flex:1;border-radius:99px;padding:0 16px}
+.fp-line .btn{height:42px}
+.fp .status-line,.fp .hint{margin:0}
+.fp-row{display:grid;grid-template-columns:minmax(0,1fr) auto 92px 186px;align-items:center;gap:4px 10px;padding:9px 0}
+.fp-s{display:block;font-size:13.5px;color:var(--muted)}
+.fp-s strong{color:var(--ink)}
+.fp-g{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.fp-g input[type=text]{width:76px;height:34px;padding:0 10px;text-align:right;font-variant-numeric:tabular-nums}
+.fp-k{text-align:right;font-variant-numeric:tabular-nums}
+.fp-b{display:flex;justify-content:flex-end;gap:4px}
+.fp-b>.btn-ghost:last-child{margin-right:-16px}
+.fp-opt{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;padding:2px 0 4px 14px}
+.fp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+.fp-undo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0}
+.fp-pend{margin:0 0 16px}
+.fp-pend .fp-row{grid-template-columns:minmax(0,1fr) auto;padding:5px 0}
+.fp-pend .fp-row:last-child{padding-bottom:0}
+
+/* ==================== Scheda: Andamento ==================== */
+.auto-card .hint{text-wrap:pretty}
+/* ogni riga, ogni barra e ogni grafico ha il colore della sua icona */
+#view-andamento .tbl tr,.wd-card{--bar:var(--k,var(--accent))}
+#view-andamento .tbl .pbar{width:clamp(56px,8vw,112px)}
+#view-andamento .tbl .pbar+b+.muted{min-width:50px}
+.auto-card.body{--bar-c:var(--a-gente)}
+.c-pasto svg.chart .bbrange{fill:var(--a-pasto)}
+svg.chart .pt-end{fill:var(--a-allen);stroke:var(--glass-opaque);stroke-width:2.5}
+.c-sonno svg.chart .line.hr{--line:var(--a-sonno)}
+.c-sonno svg.chart .pt-hr{fill:var(--a-sonno)}
+.c-sonno svg.chart .hrvband{fill:color-mix(in srgb,var(--a-sonno) 32%,var(--glass-opaque))}
+#view-andamento .cols3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+/* due card corte una sopra l'altra accanto a una alta; il sonno con i due grafici affiancati */
+.an-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.an-col>.card{margin:0}
+.an-col>.card:last-child{flex:1}
+/* senza pesate la card del peso è una riga: sta accanto al girovita e le giornate piene vanno sotto, a tutta larghezza */
+.cols:has(>[data-sec=peso]>.empty){grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols:has(>[data-sec=peso]>.empty)>.an-col{display:contents}
+.cols:has(>[data-sec=peso]>.empty)>.an-col>.card:last-child{grid-column:1/-1}
+.sl-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:20px 40px}
+.sl-two>:only-child{grid-column:1/-1}
+.sl-two .sub-h{margin:0 0 6px}
+/* revisione della settimana */
+.wr-card{display:flex;flex-direction:column;gap:16px;scroll-margin-top:64px}
+.wr-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.wr-title p{margin:1px 0 0;font-size:13.5px;color:var(--muted)}
+.wr-stats{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 0 auto;font-size:13.5px;color:var(--muted)}
+.wr-stats b{margin-right:4px;font-size:22px;color:var(--ink)}
+.wr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+.wr-answer{grid-column:1/-1}
+.wr-card .o-prio{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px}
+.wr-card>.btn{align-self:flex-start;background:var(--fill)}
+.wr-card textarea::-webkit-resizer{display:none}
+@media (max-width:800px){.wr-grid,.wr-card .o-prio{grid-template-columns:1fr}.wr-stats{margin-left:0}}
+/* longevità: titolo del riquadro in evidenza, nota sotto il numero */
+.longevita .mini-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 24px;margin-bottom:4px}
+@media (max-width:1380px){.longevita .mini-tiles:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.longevita .mtile span:first-child{font-weight:500;color:var(--ink)}
+.longevita .mtile b{font-size:28px;letter-spacing:-.012em}
+.longevita .lg-hint{margin:-4px 0 14px}
+/* girovita: scala da −5 a +5 cm */
+.waist{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-bottom:6px}
+.waist-big{display:flex;flex-direction:column}
+.waist-big b{font-size:28px;line-height:1.1;letter-spacing:-.012em}
+.waist.alert .waist-big b{color:var(--late)}
+.waist-big span{font-size:13.5px;color:var(--muted)}
+.gauge{flex:1 1 220px}
+.gauge-track{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--a-allen),var(--a-pasto) 60%,var(--a-scade))}
+.gauge-zero{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--glass-opaque)}
+.gauge-lim{display:none}
+.gauge-pin{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--glass-opaque)}
+.gauge-lbl{display:grid;grid-template-columns:1fr auto 1fr;margin-top:7px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.gauge-lbl>:last-child{text-align:right}
+/* giorni della settimana: sette barre sottili per abitudine */
+.wd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(222px,1fr));gap:20px 28px;margin-top:16px}
+.wd-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.wd-head b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd-bars{display:flex;align-items:flex-end;height:76px;margin:0 -6px}
+.wd{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.wd-bar{display:flex;align-items:flex-end;width:16px;height:56px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--bar) 16%,transparent)}
+.wd-bar i{display:block;width:100%;border-radius:5px;background:var(--bar)}
+.wd.worst{--bar:var(--a-scade)}
+.wd.none .wd-bar{background:var(--off)}
+.wd-l{font-size:12.5px;font-weight:500;color:var(--muted)}
+.wd.worst .wd-l{color:var(--late)}
+.wd-sent{margin-top:7px;font-size:13.5px;color:var(--late)}
+.wd-sent.muted{color:var(--muted)}
+
+/* ==================== Scheda: Personaggio ==================== */
+.pg-cols>.card{display:flex;flex-direction:column}
+.areas{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:16px}
+.area-row{display:flex;align-items:center;gap:16px}
+/* il patrono nel tondo, l'icona dell'area piccola in un angolo (senza opera resta solo l'icona) */
+.ar-av{position:relative;flex:none}
+.ar-av .pt-medal{display:block;width:56px;height:56px}
+.ar-av .pt-medal+.hicon{position:absolute;right:-5px;bottom:-4px;width:auto;height:auto}
+.ar-av .pt-medal+.hicon.lg svg.gi{box-sizing:border-box;width:24px;height:24px;padding:4.5px;border-radius:7px;color:var(--ink);background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:0 0 0 2px var(--glass-opaque)}
+.area-info{flex:1}
+.area-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+.area-top b{font-size:15px}
+.area-lvl{font-size:17px}
+.area-sub{margin-top:6px;font-size:13.5px;line-height:1.35;color:var(--muted);text-wrap:pretty}
+.radar{display:block;width:100%;max-width:360px;margin:auto}
+.rad-ring,.rad-axis{fill:none;stroke:var(--rule);stroke-width:1}
+.rad-shape{stroke:var(--a-gioco);stroke-width:2.5;stroke-linejoin:round;animation:radarIn .6s var(--ease);transform-origin:170px 165px}
+@keyframes radarIn{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.rad-dot{fill:var(--ac);stroke:var(--glass-opaque);stroke-width:2.5}
+.rad-lbl{color:var(--ink)}
+.rad-lbl text{fill:var(--ink);font-size:13.5px;font-weight:500;stroke:none}
+.rad-lbl svg.gi{color:var(--k)}
+.rad-scale{fill:var(--muted);font-size:12px}
+/* medaglie: quella presa è di metallo, quella da prendere resta leggibile con la barra di quanto manca. Nomi, gradi,
+   regole e barre stanno in riga fra una medaglia e l'altra (subgrid), anche quando un nome va a capo */
+.medal-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:0 16px;margin-bottom:-14px}
+.medal-board.compact{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 12px;margin-bottom:0}
+.medal-card{display:grid;grid-row:span 5;grid-template-rows:subgrid;justify-items:center;padding:14px 12px 12px;text-align:center}
+.card .medal-card{padding:8px 0 24px}
+.card .compact .medal-card{padding:4px 0 18px}
+.medal-art{line-height:0;margin-bottom:12px}
+.medal-name{line-height:1.25;font-weight:600;text-wrap:balance}
+/* nelle medaglie in serie il traguardo («150 giorni») sta sempre sulla seconda riga */
+.medal-goal{display:block}
+.medal-tier{margin-top:2px;font-size:13.5px;color:var(--muted)}
+.medal-desc{margin-top:4px;font-size:13.5px;line-height:1.35;color:var(--muted);text-wrap:balance}
+.medal-foot{display:flex;align-items:center;align-self:end;gap:7px;margin-top:10px;font-size:13.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.medal-foot .pbar{width:64px;margin:0}
+.medal-card.earned .medal-foot{white-space:normal}
+.pg-stats{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:18px}
+.pg-stat{display:flex;align-items:center;gap:10px}
+.pg-stat .ic{width:24px;height:24px;color:var(--k,var(--ink))}
+.pg-stat b{display:block;font-size:20px;line-height:1.15}
+.pg-stat span:not(.ic){font-size:13.5px;color:var(--muted)}
+
+/* ==================== Scheda: Schermo ==================== */
+.cols.sc{grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr))}
+/* i giorni, come in Tempo di utilizzo: barre in piedi (--h la quota del giorno più lungo), il valore sopra, il giorno sotto */
+.sc-days{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));height:204px}
+.sc-d{display:flex;flex-direction:column;min-width:0;font-variant-numeric:tabular-nums}
+.sc-b{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;background:linear-gradient(var(--rule),var(--rule)) 0 100%/100% var(--hair) no-repeat}
+.sc-b b{font-size:13.5px;line-height:18px;font-weight:600;white-space:nowrap}
+.sc-b i{flex:none;width:min(34px,58%);height:calc((100% - 44px)*var(--h,0));border-radius:6px 6px 0 0;background:var(--accent)}
+.sc-l{flex:none;height:41px;padding-top:7px;font-size:13.5px;line-height:1.3;text-align:center}
+.sc-l small{display:block;font-size:12.5px;color:var(--muted)}
+.sc .rn-r{--in:36px;display:grid;grid-template-columns:150px minmax(0,1fr) 18px auto;min-height:40px;padding:0}
+.sc .rn-r>span:first-child{display:flex;align-items:center;gap:10px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .rn-r>b{min-width:54px}
+.sc-flag{display:grid;place-items:center}
+.sc-flag svg.gi,.sc-b svg.gi{flex:none;width:18px;height:18px;color:var(--k)}
+.sc-flag svg.gi,.sc-b svg.gi,.sc-alert h3>svg.gi{--k:var(--a-scade);--k1:var(--i-scade-1);--k2:var(--i-scade-2)}
+.sc .bad b{color:var(--late)}
+.sc .bad .rn-bar{--bar:var(--a-scade)}
+.sc .bad .sc-b i{background:var(--a-scade)}
+.sc-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.sc-chip{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r-in);background:var(--field)}
+.sc-chip .ic-tile{--t:36px}
+.sc-chip span{flex:1;min-width:0;line-height:1.3}
+.sc-chip b,.sc-chip small{display:block}
+.sc-chip small{font-size:13.5px;color:var(--muted)}
+.sc-chip strong{font-size:22px;color:var(--late);white-space:nowrap}
+
+/* ==================== Scheda: Impostazioni ==================== */
+/* liste raggruppate come in Impostazioni di Sistema: una lastra per sezione; in ogni riga l'etichetta a sinistra (sotto, in
+   piccolo, che cosa fa) e il comando a destra; la linea solo tra due righe vicine, le spiegazioni sotto */
+.set-section{container:sezione/inline-size;margin:0 0 16px;padding:16px 18px;scroll-margin-top:64px}
+.set-section>h3{min-height:28px;margin-bottom:8px}
+.set-section .card+.card{margin-top:18px}
+/* finestra larga: due colonne fisse (una sezione non cambia mai lato), solo Fonti a tutta larghezza */
+@supports (display:grid-lanes){
+  @media (min-width:1340px){
+    .set-lanes{display:grid-lanes;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .set-lanes>.set-section{grid-column:2;margin:0}
+    .set-lanes>:is(#set-abitudini,#set-inizio,#set-cattura,#set-notifiche,#set-allenamento,#set-strava,#set-garmin,#set-vault,#set-backup,#set-dati){grid-column:1}
+    .set-lanes>#set-fonti{grid-column:1/-1}
+  }
+}
+.set-verdict{max-width:62ch;margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:600;text-wrap:balance}
+.status-feeds{margin:1px 0 0 17px;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.src{--in:17px;display:block;min-height:0;padding:7px 0 8px}
+.src .status-line{margin:0;font-size:15px}
+@container sezione (min-width:900px){
+  #set-fonti .card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+  #set-fonti .set-verdict{grid-column:1/-1}
+  .src:nth-last-child(2)::after{display:none}
+}
+.rowline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:40px;padding:5px 0}
+.rowline:not(:has(+:is(.rowline,.gd-set)))::after,.gd-set:not(:has(+.gd-set))::after,
+.rowline:has(>.btn:first-child)::after,.rowline.ask::after,.rowline:has(+.ask)::after{display:none}
+.rowline .grow{flex:1;min-width:0}
+.rowline .grow>b{font-weight:500}
+.rowline small,.rowline .grow>b+.muted,.hcard small{display:block;font-size:13.5px;font-weight:400;line-height:1.35;color:var(--muted)}
+.rowline :is(input:is([type=text],[type=number],[type=date],[type=time]),select){height:30px;border-radius:10px}
+.rowline input[type=text]{flex:1;min-width:150px}
+.rowline+.hint{margin-top:5px}
+.set-section .hint+.rowline{margin-top:6px}
+.set-section .card>.sub-h:first-child{margin-top:2px}
+.set-section .card>.status-line:first-child{margin-top:0}
+.set-section .card>:last-child{margin-bottom:0}
+.rowline .status-line{flex:1;margin:0}
+.set-section .hint code{white-space:nowrap}
+/* luoghi, promemoria, compleanni e copie: una riga sola, la data in fondo prima del comando */
+.ag-row .grow{display:flex;justify-content:space-between;gap:12px}
+.ag-row .grow>b+.muted,.backup-row .grow>b+.muted,.food-row .grow>b+.muted{display:inline;font-size:inherit;font-variant-numeric:tabular-nums}
+.ag-row .muted{flex:none}
+.backup-row:not(.ask) .grow{display:flex;align-items:center;gap:8px}
+.backup-row:not(.ask) .grow>.muted{margin-left:auto}
+/* togliere una riga è un comando piano: rosso solo sotto il puntatore */
+.rowline .btn-danger:has(.ic){margin-right:-12px;background:none;color:var(--muted)}
+.rowline .btn-danger:has(.ic):hover:not(:disabled){background:var(--field);color:var(--late)}
+.addrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.addrow input[type=text]{flex:1 1 200px;min-width:0}
+.addrow input#personName{flex:1 1 140px}
+.addrow input#personEvery{flex:0 0 140px}
+:is(#set-abitudini,#set-vacanze,#set-cattura) .addrow>.btn{margin-left:auto}
+#set-giornata .addrow>.muted{flex-basis:100%;margin-top:6px;color:var(--ink)}
+@container sezione (max-width:640px){
+  :is(#set-abitudini,#set-vacanze) .addrow input[type=text]{flex-basis:100%}
+  .addrow input#personName{flex-basis:35%}
+  .addrow input#personWhy{flex-basis:50%}
+  .rowline input#vaultPath{flex-basis:100%}
+}
+.dl{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.vac-row .vac-ic .ic{width:22px;height:22px;color:var(--k)}
+.vac-row.editing{justify-content:flex-end}
+.vac-row.editing .btn:not(.btn-ghost){order:1}
+.vac-row.editing>.btn-ghost{margin-right:0}
+.backup-row.ask,.food-row.ask{margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:var(--r-sm);background:var(--field)}
+/* bottoni a destra: quello che fa sta per ultimo, dopo «Annulla» */
+.rowline.ask>.btn-danger{order:1}
+.food-row.ask{padding-top:8px;padding-bottom:10px}
+.food-row.ask>.grow{flex-basis:100%}
+.food-row.ask>.grow+span{margin-right:auto}
+.food-row .grow>br+.muted{font-size:13.5px}
+.food-row .tag{margin-left:4px;vertical-align:1px}
+/* un blocco della giornata: ora, durata, nome e «Rimuovi»; sotto nota e abitudine (tutto su una riga dove c'è posto) */
+.gd-set .rowline{gap:8px 12px;min-height:0;padding:0}
+.gd-set .rowline>.grow{flex:1 1 calc(100% - 330px)}
+.gd-set .dl:has(.gd-note-in,select){order:1;flex:1 1 200px;min-width:0}
+.gd-set .dl :is(.gd-note-in,select){flex:1;width:0;min-width:0}
+.gd-set .field{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px}
+.gd-set .field .lbl{margin:0}
+.gd-set .daypick label{width:30px;height:30px}
+.gd-at{margin-top:7px}
+.gd-at .rowline{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px 10px;margin-top:8px}
+.gd-at .dl{justify-content:space-between;width:96px}
+@container sezione (min-width:900px){
+  .gd-set .rowline>.grow{flex-basis:120px}
+  .gd-set .rowline>.btn{order:2}
+}
+.credits{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.type-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cmd-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:12px 14px;border-radius:var(--r-in);background:var(--field)}
+.cmd-box p{flex-basis:100%;margin:0}
+code.cmd{display:block;flex:1 1 280px;padding:8px 12px;border-radius:var(--r-sm);overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.phone-qr{width:240px;max-width:100%;margin:12px 0 4px;border-radius:var(--r-in);overflow:hidden}
+.phone-qr svg{display:block;width:100%;height:auto}
+/* un'abitudine: riga con icona e comandi, che si apre sul modulo */
+.hcard{position:relative}
+.hcard::after{content:"";position:absolute;left:40px;right:0;bottom:0;height:var(--hair);background:var(--rule)}
+.hcard.open::after,.hcard:not(:has(+.hcard))::after{display:none}
+.hcard.arch{color:var(--faint)}
+.hcard-head{display:flex;align-items:center;gap:12px;min-height:50px;padding:5px 0}
+.hcard-head .hname{flex:1;min-width:0;line-height:1.35}
+.hcard-head .btn-icon{background:none;color:var(--muted)}
+.hcard-head .btn-icon:hover:not(:disabled){background:var(--fill);color:var(--ink)}
+.hcard-head .btn-icon+.btn-icon{margin-left:-10px}
+/* le frecce per riordinare compaiono sulla riga che si sta usando, come i comandi di Impostazioni di macOS */
+.hcard .btn-icon{transition:opacity .15s}
+.hcard:not(:hover,:focus-within,.open) .btn-icon{opacity:0}
+.hcard-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end;gap:16px;margin:4px 0 14px;padding:16px;border-radius:var(--r-in);background:var(--field)}
+.hcard-body .field:has(.daypick,.check){grid-column:1/-1}
+/* le opzioni: un elenco di interruttori, come nelle altre sezioni */
+.field .check{position:relative;display:flex;min-height:40px;margin:0;font-size:15px;color:var(--ink)}
+.field .check+.check{border-top:var(--hair) solid var(--rule)}
+.labels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.labels input{padding:0 10px}
+@container sezione (max-width:520px){.labels{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px;max-width:640px}
+.icon-opt{display:grid;place-items:center;height:40px;padding:0;border:0;border-radius:var(--r-sm);background:transparent;cursor:pointer;transition:background-color .2s}
+.icon-opt .ic{width:24px;height:24px;color:var(--k,var(--ink))}
+.icon-opt:hover{background:var(--fill)}
+.icon-opt.on{background:var(--fill2);box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* ==================== Focus, eroi e storie: le immagini restano scure ==================== */
+/* Focus: il cronometro dello studio in una vista che copre la finestra */
+.fv{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;overflow-y:auto;color:var(--ink);background:var(--bg)}
+.fv-body{position:relative;z-index:1;display:flex;flex-direction:column;flex:1;padding:20px 32px 32px}
+.fv-top{display:flex;align-items:center;gap:12px}
+.fv-title{flex:1;display:flex;align-items:center;gap:9px;margin:0;font-size:15px;font-weight:600}
+.fv-title .ic{width:20px;height:20px;color:var(--mente)}
+.fv-x{gap:6px;background:var(--fill)}
+.fv-x:hover{background:var(--fill2)}
+.fv-main{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;width:min(620px,100%)}
+.fv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fv-chip{height:28px;padding:0 13px;font-size:13.5px}
+.fv-clock{margin:6px 0 0 -.04em;font-size:clamp(88px,12vw,150px);line-height:1;letter-spacing:-.02em}
+.fv.paused .fv-clock{opacity:.6}
+.fv-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.fv-btns .subj{margin-right:6px}
+.fv-btn{height:46px;padding:0 26px;font-size:17px;gap:9px}
+.fv-since{margin:0;font-size:13.5px;color:var(--faint)}
+.fv-empty{margin:0;color:var(--muted)}
+.fv-open{gap:7px}
+
+/* l'opera di Tiziano a tutto schermo con lo zoom lento, il testo a sinistra sul nero */
+.fv-art{position:absolute;inset:0;overflow:hidden;z-index:0}
+.fv-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:60% 0%;transform-origin:60% 0%;will-change:transform;animation:fvKb 60s ease-in-out infinite alternate}
+@keyframes fvKb{from{transform:scale(1)}to{transform:scale(1.08)}}
+/* il velo si misura in px, come la colonna del testo (da 32 a 652): in percentuale, sulle finestre strette, lasciava le righe lunghe sulla statua chiara */
+.fv-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,1) 0,rgba(0,0,0,.75) 340px,rgba(0,0,0,.64) 650px,rgba(0,0,0,.26) 850px,rgba(0,0,0,0) 1040px)}
+.fv.paused .fv-art{opacity:.55}
+.fv.paused .fv-art img{animation-play-state:paused}
+[data-art][hidden]{display:none}
+.fv-head{font-weight:400;color:var(--muted)}
+.fv-strike{margin:0;font-size:17px;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
+.fv-strike:empty,.fv-by:empty{display:none}
+.fv-line{margin:-4px 0 0;font-size:clamp(26px,3vw,36px);line-height:1.18;font-weight:600;letter-spacing:-.016em}
+.fv-by{max-width:520px;margin:-4px 0 0;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ogni round sta sopra il suo tratto della traccia */
+.fv-rounds{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:min(520px,100%);margin-top:4px;font-family:var(--num);font-size:17px;font-weight:600;line-height:1}
+.fv-r.done{color:var(--ink)}
+.fv-r.cur{color:var(--ink)}
+.fv.run .fv-r.cur{animation:fvPulse 2.4s ease-in-out infinite alternate}
+@keyframes fvPulse{from{opacity:1}to{opacity:.4}}
+.fv-r.todo{color:var(--muted);font-weight:500}
+.fv-track{position:relative;width:min(520px,100%);height:6px;margin:0 0 6px;border-radius:99px;background:var(--fill2);overflow:hidden}
+.fv-tick{position:absolute;z-index:1;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg)}
+.fv-tick[style*=":0.0%"],.fv-tick[style*=":100.0%"]{display:none}
+.fv-bar-rec,.fv-bar-run{position:absolute;top:0;left:0;height:6px;border-radius:99px;transition:width .4s,left .4s}
+.fv-bar-rec{background:var(--mente)}
+.fv-bar-run{background:var(--ink)}
+.fv-caption{margin:0;font-size:15px;font-weight:500}
+.fv-meta{margin:0;color:var(--muted)}
+.fv-meta span:not(:empty)~span:not(:empty)::before{content:" · "}
+.fv.full .fv-left{display:none}
+.fv.paused .fv-strike,.fv.paused .fv-line,.fv.paused .fv-rounds,.fv.paused .fv-track,.fv.paused .fv-caption{opacity:.6}
+
+/* capitolo a schermo intero con l'opera */
+.ov-chapter{place-items:center start;background:var(--bg)}
+.ch-art{position:absolute;inset:0;overflow:hidden;z-index:0}
+.ch-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:50% 40%;will-change:transform;animation:fvKb 60s ease-in-out infinite alternate}
+/* velo in px come nel Focus: il testo finisce a circa 570 px dal bordo, a qualunque larghezza della finestra */
+.ov-chapter .ov-back{z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.94) 0,rgba(0,0,0,.8) 380px,rgba(0,0,0,.72) 600px,rgba(0,0,0,.28) 830px,rgba(0,0,0,0) 1040px);animation:fadeIn .6s ease-out}
+body:has(.ov-chapter:not([hidden])) #grain{display:block;opacity:.1}
+.ov-chapter .ov-card{margin-left:clamp(28px,6vw,96px);padding:24px 0;width:auto;max-width:min(560px,calc(100vw - 56px));max-height:100vh;overflow-y:auto;border-radius:0;background:none;box-shadow:none;text-align:left;animation:fadeIn .8s ease-out}
+.ov-roman{display:inline-block;font-family:var(--num);font-weight:600}
+.ov-quote{margin:14px 0 0;font-size:17px;line-height:1.4;color:var(--ink);text-wrap:balance}
+.ov-quote cite{display:block;margin-top:10px;font-style:normal;font-size:13.5px;color:var(--muted)}
+.ch-kicker{margin-top:0}
+.ch-name{margin:6px 0 16px;font-size:clamp(40px,5vw,60px);line-height:1.05;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.ch-episode{max-width:46ch;margin:0;font-size:17px;line-height:1.5;color:var(--ink)}
+.ch-line{max-width:22ch;margin:0;font-size:clamp(26px,3vw,34px);line-height:1.2;font-weight:600;letter-spacing:-.016em;color:var(--ink)}
+.ch-src{max-width:46ch;margin:12px 0 0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.ov-chapter .ov-btn{width:auto;margin-top:26px;padding:0 34px}
+/* Personaggio: l'opera del capitolo come fascia scura dietro stemma, etichetta e barra */
+.pg-hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:26px;min-height:220px;margin-top:0;padding:24px 28px;background:var(--bg)}
+.pg-band{position:absolute;inset:0;z-index:0;pointer-events:none}
+.pg-band img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.6}
+.pg-band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.3) 100%)}
+.pg-hero>.pg-crest,.pg-hero>.pg-main{position:relative;z-index:1}
+.pg-crest{flex:none}
+.pg-main{flex:1 1 360px}
+.pg-kicker{font-weight:500;color:var(--muted)}
+.pg-title{margin:2px 0 14px;font-size:32px;line-height:1.12;font-weight:700;letter-spacing:-.016em;overflow-wrap:anywhere}
+.pg-sub{margin-top:9px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* strada dei capitoli: sette tappe, le sbloccate con miniatura e nome, le future col solo numero */
+.ch-road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.ch-stop{min-width:0}
+.ch-go{display:flex;flex-direction:column;gap:7px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ch-thumb{display:block;aspect-ratio:3/4;overflow:hidden;border-radius:var(--r-sm);background:var(--panel2)}
+.ch-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s var(--ease)}
+.ch-go:hover .ch-thumb img{transform:scale(1.04)}
+.ch-num{font-family:var(--num);font-size:17px;font-weight:600;line-height:1;color:var(--ink)}
+.ch-go .ch-num{margin-top:4px;font-size:13.5px;color:var(--muted)}
+.ch-nm{margin-top:-3px;font-weight:600;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.ch-stop.current .ch-thumb{outline:2.5px solid var(--a-gioco);outline-offset:3px}
+.ch-stop.locked .ch-num{display:grid;place-items:center;aspect-ratio:3/4;border-radius:var(--r-sm);background:var(--field);color:var(--muted)}
+
+/* patroni: l'opera ritagliata e scurita dietro l'icona e il nome dell'area; medaglione in Personaggio */
+.pt-head{position:relative;overflow:hidden;min-height:48px;border-radius:var(--r-in)}
+.tr-head.pt-head{padding:10px 14px}
+.pt-head>*:not(.pt-band){position:relative;z-index:1}
+.pt-band{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--bg)}
+.pt-band img{display:block;width:100%;height:100%;object-fit:cover;opacity:.6}
+.pt-band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.72) 50%,rgba(0,0,0,.4) 100%)}
+.pt-medal{flex:none;width:44px;height:44px;overflow:hidden;border-radius:50%;background:var(--panel2)}
+.pt-medal img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* a colpo d'occhio */
+.glance{margin:0 0 16px}
+.glance.min{padding:10px 18px}
+
+/* ==================== Finestra stretta e movimento ridotto ==================== */
+@media (max-width:900px){
+  .day-kpis{margin-left:0}
+  .od-top{grid-template-columns:1fr}
+  .od-ring{flex-direction:row;justify-content:center}
+  .gd-top{grid-template-columns:1fr}
+  .tr-cards{grid-template-columns:1fr}
+  .tr-grid,.tr-grid:has(>.tr-event){grid-template-columns:1fr;grid-template-rows:none}
+  .tr-grid>.tr-month,.tr-grid:has(>.tr-event)>.tr-month{grid-area:auto}
+  .rn-cols{grid-template-columns:1fr}
+  .gy-cols{gap:22px 28px}
+  .gy-body{gap:16px}
+  .gy-fig{flex-basis:46%}
+  .gy-row,.gy-row.ss{grid-template-columns:22px 1fr}
+  .gy-row.ss{grid-template-columns:10px 1fr}
+  .gy-sets{grid-column:2}
+  .gy-ex:not(:has(.ss)) .gy-row{grid-template-columns:1fr}
+  .gy-ex:not(:has(.ss)) .gy-sets{grid-column:1}
+  .rn-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* Focus stretto: l'opera sotto il testo più scura, orologio più piccolo */
+  .fv .fv-art{opacity:.3}
+  .fv.paused .fv-art{opacity:.17}
+  .fv-clock{font-size:clamp(64px,11vw,88px)}
+  .fv-track{max-width:100%}
+  .sl-two{grid-template-columns:1fr}
+  #view-nutrizione .day-kpis{flex:1 1 100%}
+  #view-nutrizione .day-kpis .btn-primary{margin-left:auto}
+  /* finestra stretta (minimo 760 px): due colonne tagliano la tabella della Settimana, si va una sotto l'altra */
+  .cols{grid-template-columns:1fr}
+}
+/* finestra minima: niente riquadri soli a capo (cinque = tre e due) e tabella delle serie intera */
+@media (max-width:820px){
+  #view-andamento .tiles:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+  #view-andamento .tiles:has(>:nth-child(5):last-child)>*{grid-column:span 2}
+  #view-andamento .tiles:has(>:nth-child(5):last-child)>:nth-child(n+4){grid-column:span 3}
+  #view-andamento .tbl .pbar{width:32px}
+  #view-andamento .tbl :is(th,td){padding-inline:6px}
+  #view-andamento .tbl :is(th,td):first-child{padding-left:0}
+  #view-andamento .tbl :is(th,td):last-child{padding-right:0}
+  #view-nutrizione .nh-macros{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gy-cols{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .hinfo{flex:1 1 120px}
+  .hacts{margin-left:auto}
+  .o-barrow .o-t{width:110px}
+  .o-gap{display:none}
+  .o-aside{white-space:normal}
+  .sheet{padding:0;align-items:stretch}
+  .sheet-card{border-radius:0;min-height:100%;width:100%}
+  .fz-row{grid-template-columns:1fr auto}
+  .fz-bar{grid-column:1/-1;grid-row:2}
+  .pv-row{grid-template-columns:repeat(2,1fr)}
+  .fs-results{max-height:none}
+  .fp-row{grid-template-columns:minmax(0,1fr) auto}
+  .fp-n,.fp-b{grid-column:1/-1}
+  .fp-g{grid-column:1}
+  .fp-pend .fp-row{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .fv-art img{animation:none}
+  .ch-art img{animation:none}
+  .fv.run .fv-r.cur{animation:none}
+}
+/* dove si arriva da un link la sezione non finisce sotto il bordo alto */
+.card[data-sec],.o-sec[data-sec],.o-area[data-area],.area-group,.stasera,.o-habits{scroll-margin-top:64px}
+
+/* ==================== Scheda: Università ==================== */
+/* tabelle degli esami e delle mete con i campi in linea; margine bianco se ≥ 0, --loss se < 0.
+   Da qui in fondo solo variabili, nessun colore scritto a mano */
+/* da 1200 px: esami e scadenze a sinistra, voti e studio a destra, sotto l'Exchange a tutta larghezza (niente mezza pagina vuota) */
+@supports (display:grid-lanes){
+  @media (min-width:1200px){
+    .uni .o-grid{display:grid-lanes}
+    .uni .o-col{display:contents}
+    .uni .o-left>*,.uni [data-sec=scadenze-uni]{grid-column:1}
+    .uni .o-right>:not([data-sec=scadenze-uni]){grid-column:2}
+    .uni .o-left>[data-sec=exchange]{grid-column:1/-1;order:1}
+  }
+}
+.uni [data-sec=exchange]{container:exchange/inline-size}
+.uni-xc{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 40px;align-items:start}
+@container exchange (min-width:880px){.uni-xc{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.uni-xc .uni-dest td{height:36px}}
+.uni-tbl td{vertical-align:middle}
+.uni-tbl th small{font-size:12.5px;font-weight:400}
+.uni-name{font-weight:500;color:var(--ink)}
+.uni-note{display:block;margin-top:2px;font-size:13.5px;color:var(--muted);white-space:normal}
+.uni-when{color:var(--muted)}
+.uni-when .o-pill{margin-top:3px}
+.uni-in{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.uni-in-name{text-align:left}
+.uni-tbl .uni-in{height:30px;padding:0 8px;border-radius:9px}
+.uni-tbl select{height:30px;padding:0 24px 0 10px;background-position:right 9px center;border-radius:9px}
+/* lo stato è un menu: titolo e voce cominciano allo stesso punto */
+.uni-tbl:has(.uni-ex) :is(th,td):nth-child(4){text-align:left}
+.uni-tbl:has(.uni-ex) th:nth-child(4){padding-left:20px}
+.uni-ex.st-registered .uni-name{color:var(--muted)}
+.uni-lbl{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.uni-lbl .uni-in,.uni-add .uni-in{height:30px;padding:0 10px;border-radius:9px}
+.o-row.uni-car{flex-wrap:wrap;gap:8px 16px}
+/* nella colonna stretta: il nome sopra, sotto i tre campi larghi uguali */
+@media (min-width:1200px){
+  .o-row.uni-car{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;padding:9px 0 12px}
+  .uni-car>.o-t{grid-column:1/-1}
+  .uni-car .uni-in{flex:1;width:0;min-width:0}
+}
+/* il voto singolo su una riga: il nome prende lo spazio che resta */
+.uni-add{gap:8px;margin-top:12px}
+.uni-add .uni-in{width:58px}
+.uni-add .uni-in-name{flex:1 1 90px;width:auto;min-width:0}
+.uni-add .btn{height:30px}
+.uni-add .hint{flex-basis:100%}
+/* 3 px a destra: l'alone del fuoco dell'ultimo campo ci sta intero (la tabella taglia quello che esce) */
+.uni-tbl :is(th,td):last-child{padding-right:3px}
+.uni-tbl td.uni-pos{color:var(--ink)}
+.uni-tbl td.uni-neg{color:var(--loss)}
+.uni-rank{display:inline-block;min-width:22px;font-size:13.5px;color:var(--muted)}
+.uni-other td{color:var(--muted)}
+.uni-hint{display:flex;align-items:flex-start;gap:9px;margin:12px 0}
+.uni-hint .ic{flex:none;width:18px;height:18px;margin-top:2px;color:var(--k,var(--muted))}
+.uni-muted{color:var(--muted)}
+.uni-aim-h{margin:8px 0 2px;font-size:15px;font-weight:600}
+.uni-aim{margin-bottom:14px}
+.uni-aim td b{font-family:var(--num);font-size:17px}
+/* i due moduli della scheda: un esame e l'Exchange */
+.uni-form{margin-top:12px}
+.uni-tbl .uni-ed{width:36px;text-align:right}
+.uni-dn{color:var(--ink)}
+/* Progetto: la data corta davanti alle voci del Log */
+.proj .o-date{width:46px;font-size:13.5px}
+
+/* ==================== Persone, obiettivi e fase (Oggi, Agenda, Andamento) ==================== */
+/* «Chi devo vedere», «I miei obiettivi», inserimento delle persone, card Fase */
+.v-card .v-day{width:auto;min-width:44px}
+.v-card .v-goal{align-items:flex-start;gap:14px;padding:9px 0}
+.v-goal-t{flex:none;width:92px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.v-goal-x{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.35}
+.v-goal-n{font-size:13.5px;color:var(--muted)}
+.v-goal-n:hover{color:var(--ink)}
+.v-goal .btn{flex:none}
+.v-goal-attn .v-goal-s{color:var(--late)}
+.v-goal-dati .v-goal-s,.v-goal-decidi .v-goal-s{color:var(--muted)}
+.v-goal-ed{flex-direction:row;gap:6px}
+.v-goal-ed input{flex:1 1 auto;min-width:0}
+.pp{margin-top:12px}
+.o-h+.pp{margin-top:4px}
+.pp-add,.pp-fr{display:flex;flex-wrap:wrap;gap:8px}
+.pp-add{align-items:center}
+.pp-add input{flex:1 1 130px;min-width:0}
+.pp-fr .btn.on{background:var(--ink);color:var(--bg)}
+.pp-msg{margin:10px 0 4px;font-size:13.5px;color:var(--muted)}
+.pp-msg.err{color:var(--late)}
+.pp-list{margin-top:8px}
+.pp-list .pp-n{flex:1 1 60px}
+.pp-list .pp-edit{flex-wrap:wrap}
+.pp-list .pp-edit .pp-n{flex-basis:100px}
+.pp-w{flex:none;display:flex;gap:0 10px;text-align:right}
+@container (min-width:780px){.v-card .pp-w{flex-direction:column;line-height:1.3}}
+.pp-ev,.pp-nx{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.v-gform h4{margin:16px 0 4px}
+.v-gform h4:first-child{margin-top:4px}
+.v-gf{display:flex;align-items:center;gap:10px;padding:4px 0}
+.v-gf-l{flex:none;width:80px;color:var(--muted)}
+.v-gf-i{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--muted)}
+.v-gf-i input[type=date]{width:142px;padding:0 8px}
+.v-gf-i>input:only-child,.v-gf-i>select{flex:1 1 auto;min-width:0;max-width:100%}
+.v-gform input.n,.fase input.n{width:66px;text-align:right;font-variant-numeric:tabular-nums}
+.v-gf-b{display:flex;flex-direction:row-reverse;gap:8px;margin:14px 0 0}
+.fase{margin:0 0 16px}
+.fase .fa-when{margin-left:auto;font-size:13.5px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.fase .v-verdict{margin:0}
+.fa-first{margin:6px 0 0}
+.fa-rows{margin-top:8px}
+.fa-row{--in:88px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:42px;padding:7px 0}
+.fa-l{flex:none;width:76px;color:var(--muted)}
+.fa-v{flex:1 1 320px;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.fa-v b{font-variant-numeric:tabular-nums}
+.fa-v>span{font-size:13.5px;color:var(--muted)}
+.fa-in{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.fase input.sm{width:52px}
+.fa-lift{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
+.fa-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-weight:600}
+.fa-ask>span{flex:1 1 320px}
+@media (max-width:900px){.fa-in:has(.fa-lift){margin-left:88px}}

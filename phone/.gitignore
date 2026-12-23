@@ -1,0 +1,5 @@
+# Written by setup.sh and by wrangler
+worker/wrangler.local.toml
+worker/.wrangler/
+worker/.dev.vars
+worker/node_modules/

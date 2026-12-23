@@ -1,0 +1,8 @@
+# Python 3.10 or newer; tested with 3.10, 3.11, 3.12, 3.14 and 3.15
+icalendar==7.3.3
+recurring-ical-events==3.10.0
+google-api-python-client==2.204.0
+google-auth==2.63.4
+google-auth-httplib2==0.4.4
+google-auth-oauthlib==1.5.0
+httplib2==0.32.1

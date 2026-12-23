@@ -1,0 +1,9 @@
+{
+  "name": "os27-strava-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "dry-run": "npx -y wrangler@4 deploy --dry-run"
+  }
+}

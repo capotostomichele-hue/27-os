@@ -1,0 +1,15 @@
+.DS_Store
+node_modules/
+__pycache__/
+.venv/
+# Compiled: build/, agenda/build/, schermo/build/
+build/
+# Your own settings, written by ./setup.sh
+web/config.local.js
+web/config.local.js.old
+# Wrangler: its state, your secrets, and the configuration with your ids
+.wrangler/
+.dev.vars
+wrangler.local.toml
+# OAuth client downloaded from Google
+client_secret*.json

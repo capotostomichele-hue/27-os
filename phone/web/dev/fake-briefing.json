@@ -1,0 +1,220 @@
+{
+  "date": "$TODAY",
+  "generated": 0,
+  "focus": { "subjects": ["Analisi 1", "Fisica", "Altro"], "goal": 3, "mac": null },
+  "gym": {
+    "plans": { "rev": 1, "push": ["c001", "c016"], "pull": ["c074"], "legs": ["c235"], "ss": {}, "rest": { "c001": 90 }, "sound": true, "prune": { "asked": 0, "done": false } },
+    "cat": null,
+    "recent": [
+      { "daysAgo": 6, "min": 60, "plan": "push", "ex": [{ "e": "c001", "s": [[20, 10, 1], [40, 8, 0], [45, 6, 0]] }, { "e": "c016", "s": [[30, 10, 0], [30, 8, 0]] }] },
+      { "daysAgo": 4, "min": 50, "plan": "legs", "ex": [{ "e": "c235", "s": [[40, 8, 0], [50, 6, 0]] }] },
+      { "daysAgo": 2, "min": 60, "plan": "push", "ex": [{ "e": "c001", "s": [[20, 10, 1], [40, 8, 0], [50, 6, 0]] }, { "e": "c016", "s": [[35, 10, 0], [35, 8, 0]] }] }
+    ]
+  },
+  "brain": {
+    "card": { "key": "plan-esempio", "state": "ask", "title": "Domani studio Fisica alle 10 invece che alle 9?", "why": "Alle 9 c'è già un impegno", "icon": "studio" },
+    "facts": [{ "id": "fact-1", "text": "La mattina studio meglio", "effect": "i blocchi di studio vanno prima delle 12", "src": "scritto da te" }],
+    "off": [{ "id": "fact-2", "text": "Il venerdì niente palestra" }],
+    "nums": ["Proposte accettate: 3 su 4"],
+    "more": 1
+  },
+  "schemi": {
+    "head": "dati fino a ieri",
+    "rows": [
+      { "key": "schema:sonno-studio:prima", "t": "Dopo le notti con più di 7 h di sonno hai studiato 30 min in più.", "v": "40 giorni", "ask": "La sera te lo ricordo alle 22:00 invece che alle 22:30?", "yes": "Sì", "no": "No" },
+      { "t": "Presto per dirlo: corsa e carichi, 10 giorni su 20.", "v": "" }
+    ]
+  },
+  "days": [
+    {
+      "date": "$TODAY",
+      "where": { "text": "a casa", "atHome": true },
+      "timeline": [
+        { "time": "07:00", "endTime": "07:30", "kind": "routine", "title": "Sveglia" },
+        { "time": "07:30", "endTime": "08:00", "kind": "pasto", "title": "Colazione" },
+        { "time": "08:00", "endTime": "09:00", "kind": "allenamento", "title": "Push" },
+        { "time": "09:30", "endTime": "11:30", "kind": "studio", "title": "Analisi 1" },
+        { "time": "12:15", "endTime": "12:45", "kind": "faccenda", "title": "Spesa" },
+        { "time": "13:00", "endTime": "13:45", "kind": "pasto", "title": "Pranzo" },
+        { "time": "14:30", "endTime": "16:30", "kind": "studio", "title": "Fisica" },
+        { "time": "17:00", "endTime": "18:00", "kind": "appuntamento", "title": "Riunione di gruppo" },
+        { "time": "19:30", "endTime": "20:15", "kind": "pasto", "title": "Cena" },
+        { "time": "20:15", "endTime": "20:30", "kind": "faccenda", "title": "Lavatrice" },
+        { "time": "22:30", "endTime": "23:00", "kind": "routine", "title": "Letto" }
+      ],
+      "agenda": [
+        { "time": "17:00", "title": "Riunione di gruppo", "kind": "appuntamento" }
+      ],
+      "todo": [
+        { "id": "m-1", "text": "Annaffiare le piante", "time": null, "late": 0, "done": false, "movable": true },
+        { "id": "m-2", "text": "Dentista", "time": "15:00", "late": 0, "done": false },
+        { "id": "a-lavatrice", "text": "Lavatrice", "time": "20:15", "late": 0, "done": false },
+        { "id": "m-3", "text": "Consegnare la relazione", "time": null, "late": 3, "done": false, "movable": true },
+        { "id": "m-4", "text": "Restituire il libro", "time": null, "late": 0, "done": true }
+      ],
+      "study": {
+        "done": 1, "planned": 4,
+        "subjects": [
+          { "name": "Analisi 1", "done": 1, "planned": 2 },
+          { "name": "Fisica", "done": 0, "planned": 2 }
+        ]
+      },
+      "training": {
+        "text": "Push", "time": "08:00", "done": false,
+        "month": { "ym": "$MONTH", "first": "$FIRST", "days": "drdrdrrdrxrdrrdrprdrrdrdrdrrdrd", "sessions": 0, "planned": 0, "activeDays": 0, "delta": 2, "prevLabel": "$PREVMONTH", "same": true },
+        "run": {
+          "date": "$TODAY-1", "km": 5.2, "moving_s": 1868, "pace_s": 359, "avg_hr": 145, "max_hr": 160,
+          "rows": [
+            { "label": "1", "km": 1, "s": 370, "pace_s": 370, "hr": 140, "elev": 2, "cmp": true },
+            { "label": "2", "km": 1, "s": 365, "pace_s": 365, "hr": 142, "elev": 0, "cmp": true },
+            { "label": "3", "km": 1, "s": 360, "pace_s": 360, "hr": 145, "elev": -2, "cmp": true },
+            { "label": "4", "km": 1, "s": 355, "pace_s": 355, "hr": 148, "elev": 0, "cmp": true },
+            { "label": "5", "km": 1, "s": 350, "pace_s": 350, "hr": 150, "elev": 1, "cmp": true },
+            { "label": "0,20", "km": 0.2, "s": 68, "pace_s": 340, "hr": 152, "elev": 0, "cmp": false }
+          ],
+          "zones": [168, 700, 700, 240, 60],
+          "phrase": "Passo in crescita, battito salito.",
+          "why": { "rows": null, "hr": null, "zones": null, "phrase": null }
+        }
+      },
+      "food": { "missing": ["mancano 50 g di proteine", "mancano 1.000 kcal"] },
+      "exams": [
+        { "name": "Analisi 1", "date": "$TODAY+5", "days": 5 },
+        { "name": "Fisica", "date": "$TODAY+30", "days": 30 }
+      ],
+      "people": [
+        { "name": "Elio", "text": "ripasso insieme, da 1 giorno" },
+        { "name": "Nora", "text": "oggi" }
+      ],
+      "proposals": [
+        { "key": "fase:kcal:2020-06-01:-100", "text": "Controllo del 1/6: kcal da 2.000 a 1.900 da domani?", "kind": "fase" },
+        { "key": "p-1", "text": "Ripasso di Fisica venerdì alle 9?", "kind": "calendario" }
+      ],
+      "evening": { "text": "letto alle 22:30" },
+      "body": {
+        "ready": { "level": "attento", "text": "FC a riposo +5 · HRV nella norma · Sonno 75 · Body Battery 60", "tip": "Come da piano, ascolta le gambe" },
+        "night": { "score": 75, "hours": 7, "deepMin": 60, "remMin": 90, "hrv": 50, "hrvWord": "nella norma" },
+        "long": {
+          "vo2": { "value": 45, "word": "in salita" },
+          "fitness": { "age": 28, "chrono": 30, "tip": "Per un'età fitness più giovane: 75 min vigorosi a settimana (ora 40)" },
+          "rhr": { "avg7": 60, "word": "stabile" },
+          "hrv": { "value": 50, "low": 40, "high": 60, "word": "nella norma" },
+          "im": { "total": 100, "goal": 150 },
+          "sleep": { "sd": 30, "word": "regolare", "meanHours": 7 }
+        }
+      },
+      "vita": {
+        "sto": {
+          "text": "Recupero a metà, testa così così.",
+          "rows": [
+            { "text": "Sonno 75, 7 h, HRV nella norma", "title": "Recupero: attento · FC a riposo +5 · HRV nella norma · Sonno 75 · Body Battery 60" },
+            { "text": "Umore 3/5, studio ieri 2 h su 3" },
+            { "text": "10 giorni buoni di fila" }
+          ]
+        },
+        "giorno": {
+          "done": 4, "total": 12, "vac": null,
+          "areas": [
+            { "id": "forza", "name": "Forza", "done": 1, "total": 3, "skipped": 1, "tonight": 0 },
+            { "id": "mente", "name": "Mente", "done": 1, "total": 3, "skipped": 0, "tonight": 0 },
+            { "id": "disciplina", "name": "Disciplina", "done": 1, "total": 3, "skipped": 0, "tonight": 2 },
+            { "id": "corpo", "name": "Corpo", "done": 1, "total": 3, "skipped": 0, "tonight": 0 }
+          ],
+          "miss": [
+            { "id": "palestra", "name": "Palestra", "area": "forza" }, { "id": "corsa", "name": "Corsa", "area": "forza" },
+            { "id": "studio", "name": "Studio", "area": "mente" }, { "id": "lettura", "name": "Lettura", "area": "mente" },
+            { "id": "sonno", "name": "Sonno", "area": "disciplina" }, { "id": "schermi", "name": "Schermi spenti", "area": "disciplina" },
+            { "id": "peso", "name": "Pesata", "area": "corpo" }, { "id": "integratori", "name": "Integratori", "area": "corpo" }
+          ],
+          "card": { "peso": "corpo", "integratori": "corpo", "lettura": "mente" },
+          "week": [
+            { "d": "L", "n": 1, "kind": "day", "done": 10, "total": 12, "today": false }, { "d": "M", "n": 2, "kind": "day", "done": 12, "total": 12, "today": false },
+            { "d": "M", "n": 3, "kind": "day", "done": 4, "total": 12, "today": true }, { "d": "G", "n": 4, "kind": "future", "done": 9, "total": 12, "today": false },
+            { "d": "V", "n": 5, "kind": "future", "done": 11, "total": 12, "today": false }, { "d": "S", "n": 6, "kind": "future", "done": 8, "total": 10, "today": false },
+            { "d": "D", "n": 7, "kind": "future", "done": 7, "total": 10, "today": false }
+          ]
+        },
+        "oggi": {
+          "text": "7 cose oggi, 1 in ritardo.",
+          "timed": [
+            { "time": "08:00", "end": "09:00", "text": "Push", "kind": "allenamento" },
+            { "time": "09:30", "end": "11:30", "text": "Analisi 1", "kind": "studio" },
+            { "time": "14:30", "end": "16:30", "text": "Fisica", "kind": "studio" },
+            { "time": "17:00", "end": "18:00", "text": "Riunione di gruppo", "kind": "appuntamento", "meet": true }
+          ],
+          "todo": 3, "late": 1, "n": 7,
+          "habits": [
+            { "id": "peso", "name": "Pesata", "done": false, "unit": "kg" },
+            { "id": "integratori", "name": "Integratori", "done": false },
+            { "id": "lettura", "name": "Lettura", "done": false }
+          ],
+          "exams": [{ "text": "Esame Chimica", "time": "11:45", "end": "12:15" }],
+          "push": { "label": "Analisi 1", "step": "Mancano 5 giorni all'esame", "go": "universita" }
+        },
+        "vedere": {
+          "text": "1 incontro oggi e 2 persone da sentire.",
+          "rows": [
+            { "kind": "meet", "date": "$TODAY", "days": 0, "time": "17:00", "end": "18:00", "text": "Riunione di gruppo", "card": ["Portare gli appunti"] },
+            { "kind": "person", "date": "$TODAY-1", "days": -1, "time": null, "text": "Elio", "src": "app", "id": "p1", "why": "ripasso insieme", "late": "da 1 giorno" },
+            { "kind": "person", "date": "$TODAY", "days": 0, "time": null, "text": "Nora", "src": "app", "id": "p2" },
+            { "kind": "meet", "date": "$TODAY+2", "days": 2, "time": "15:00", "end": "16:00", "text": "Caffè con Olga", "pill": "da confermare" },
+            { "kind": "birthday", "date": "$TODAY+4", "days": 4, "time": null, "text": "Piero" }
+          ],
+          "more": 2, "n": 1, "ppl": 2
+        },
+        "obiettivi": {
+          "text": "Da guardare: Fisico. Exchange aspetta dati, Progetti da decidere.",
+          "rows": [
+            { "id": "fisico", "title": "Fisico", "text": "Troppo lento", "next": "Rispondi in Proposte", "tone": "attn" },
+            { "id": "exchange", "title": "Exchange", "text": "Serve 27 di media in 4 esami", "next": "Scrivi il voto di Fisica", "tone": "dati" },
+            { "id": "candidature", "title": "Candidature", "text": "2 attive, una chiude tra 3 giorni", "next": "", "tone": "attn" },
+            { "id": "progetti", "title": "Progetti", "text": "Da decidere", "next": "Scrivilo", "tone": "decidi" },
+            { "id": "persone", "title": "Persone", "text": "5 persone, tutte in tempo", "next": "", "tone": "ok" }
+          ]
+        },
+        "scade": {
+          "text": "Tra 5 giorni: Analisi 1.",
+          "rows": [
+            { "date": "$TODAY+5", "kind": "esame", "text": "Analisi 1", "days": 5 },
+            { "date": "$TODAY+12", "kind": "progetto", "text": "Consegna del progetto", "days": 12 },
+            { "date": "$TODAY+20", "kind": "documento", "text": "Rinnovo della tessera", "days": 20 },
+            { "date": "$TODAY+30", "kind": "esame", "text": "Fisica", "days": 30 }
+          ],
+          "more": 1
+        }
+      }
+    },
+    {
+      "date": "$TOMORROW",
+      "where": { "text": "fuori casa", "atHome": false },
+      "timeline": [
+        { "time": "07:00", "endTime": "07:30", "kind": "routine", "title": "Sveglia" },
+        { "time": "07:30", "endTime": "08:00", "kind": "pasto", "title": "Colazione" },
+        { "time": "09:00", "endTime": "11:00", "kind": "studio", "title": "Fisica" },
+        { "time": "13:00", "endTime": "13:45", "kind": "pasto", "title": "Pranzo" },
+        { "time": "15:00", "endTime": "17:00", "kind": "studio", "title": "Analisi 1" },
+        { "time": "18:00", "endTime": "18:45", "kind": "allenamento", "title": "Corsa facile" },
+        { "time": "19:30", "endTime": "20:15", "kind": "pasto", "title": "Cena" }
+      ],
+      "agenda": [],
+      "todo": [
+        { "id": "m-5", "text": "Ritirare il pacco", "time": "10:00", "late": 0, "done": false }
+      ],
+      "study": {
+        "done": 0, "planned": 4,
+        "subjects": [
+          { "name": "Fisica", "done": 0, "planned": 2 },
+          { "name": "Analisi 1", "done": 0, "planned": 2 }
+        ]
+      },
+      "training": { "text": "Corsa facile", "time": "18:00", "done": false },
+      "food": null,
+      "exams": [
+        { "name": "Analisi 1", "date": "$TODAY+5", "days": 4 },
+        { "name": "Fisica", "date": "$TODAY+30", "days": 29 }
+      ],
+      "people": [],
+      "proposals": []
+    }
+  ]
+}
