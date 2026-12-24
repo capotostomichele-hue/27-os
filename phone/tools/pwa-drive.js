@@ -16,8 +16,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
   fs.mkdirSync(PROFILE, { recursive: true });
+  // MacAppCodeSignClone off: when killed, Chrome would leave a copy of itself (1342 files) until the Mac restarts
   const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-    '--hide-scrollbars', '--use-mock-keychain', '--password-store=basic', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--remote-debugging-port=0', '--user-data-dir=' + PROFILE, '--window-size=' + W + ',' + H,
+    '--hide-scrollbars', '--disable-features=MacAppCodeSignClone', '--use-mock-keychain', '--password-store=basic', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--remote-debugging-port=0', '--user-data-dir=' + PROFILE, '--window-size=' + W + ',' + H,
     'about:blank'], { stdio: 'ignore', env: ENV });
   const errors = [];
   let ws = null;
