@@ -12,6 +12,7 @@
 //   hotkey                     the global shortcut of the capture panel
 //   vaultRoot, vaultPick, vaultRead, vaultWrite
 //                              Markdown notes inside the vault folder; until one is chosen the vault is off
+//   sound                      plays Resources/web/sounds/<name>.mp3 (volume 0..1), answers {ok, ms} with its length
 //   login, reveal, show, ready, openFolder
 //   garminLoad, garminAgent, garminKick, agendaLoad, agendaAgent, agendaKick, mailAgent, mailUnlink
 //                              the files written by the Python scripts, and the LaunchAgents that run them
@@ -1723,6 +1724,28 @@ extension FolderOpen {
     }
 }
 
+// Sounds are played here and not by an <audio> of the page: WebKit presents every <audio> to macOS as the thing now playing, and the
+// play key of the keyboard repeated the last sound of 27 OS instead of starting the music. NSSound does not present itself.
+// They start on a queue of their own: play() waits for the audio output (idle AirPods, up to half a second) and would freeze the window.
+enum Sounds {
+    static let queue = DispatchQueue(label: "sounds", qos: .userInitiated)
+    private static var live: [NSSound] = [] // kept while they play; only used on queue
+    // only the name of a file: small letters and _
+    static func url(_ name: String) -> URL? {
+        guard (1...24).contains(name.utf8.count), name.utf8.allSatisfy({ (97...122).contains($0) || $0 == 95 }) else { return nil }
+        return Bundle.main.resourceURL?.appendingPathComponent("web/sounds/\(name).mp3")
+    }
+    // the length in ms, nil if it does not play
+    static func play(_ name: String, volume: Double) -> Int? {
+        live.removeAll { !$0.isPlaying }
+        guard let u = url(name), let s = NSSound(contentsOf: u, byReference: true) else { return nil }
+        s.volume = Float(min(1, max(0, volume)))
+        guard s.play() else { return nil }
+        live.append(s)
+        return Int((s.duration * 1000).rounded(.up))
+    }
+}
+
 final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage,
                                replyHandler: @escaping (Any?, String?) -> Void) {
@@ -1948,6 +1971,12 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             }
             let ok = FolderOpen.isFolder(url) && NSWorkspace.shared.open(url)
             replyHandler(ok ? ["ok": true] : ["ok": false, "error": "not_opened"], nil)
+        case "sound":
+            let name = body["name"] as? String ?? "", volume = (body["volume"] as? NSNumber)?.doubleValue ?? 0
+            Sounds.queue.async {
+                let ms = Sounds.play(name, volume: volume)
+                DispatchQueue.main.async { replyHandler(ms.map { ["ok": true, "ms": $0] } ?? ["ok": false, "error": "no_sound"], nil) }
+            }
         case "localModel":
             LocalModel.run(body) { replyHandler($0, nil) }
         case "llmExtract":
@@ -2108,8 +2137,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
         cfg.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "host")
         startupScript(cfg.userContentController)
         cfg.preferences.setValue(true, forKey: "developerExtrasEnabled")
-        // sounds can start from the menu and from the timer
-        cfg.mediaTypesRequiringUserActionForPlayback = []
         // the page keeps working while the window is closed or hidden
         if #available(macOS 14.0, *) { cfg.preferences.inactiveSchedulingPolicy = .none }
         web = WKWebView(frame: .zero, configuration: cfg)

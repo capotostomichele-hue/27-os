@@ -2,6 +2,8 @@
 
 // The bridge to the Mac app. In a plain browser the same functions read test data from localStorage (os27:vault-fake,
 // os27:agenda-fake, os27:garmin-fake, os27:strava-fake...) or answer that the app is not there.
+// sound(name, volume 0..1) plays a file of web/sounds; its promise ends with the sound and never rejects. In the app Swift plays it:
+// macOS lists every <audio> of a page as the thing now playing, and the play key of the keyboard would repeat it instead of your music.
 (function () {
   'use strict';
   var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.host;
@@ -211,6 +213,11 @@
       return safeCall({ op: 'llmExtract', system: String(p.system || ''), user: String(p.user || '') }, bridgeFail);
     },
 
+    sound: function (name, volume) {
+      return safeCall({ op: 'sound', name: String(name), volume: +volume || 0 }, bridgeFail).then(function (r) {
+        return r.ok === true && new Promise(function (end) { setTimeout(function () { end(true); }, r.ms); });
+      });
+    },
     localModel: function (p) {
       p = p && typeof p === 'object' ? p : {};
       return safeCall({ op: 'localModel', kind: String(p.kind || ''), text: String(p.text || '') }, bridgeFail);
@@ -224,6 +231,15 @@
     status: function () { return Promise.resolve(false); },
     panel: function () { return Promise.resolve(false); },
     menu: function () { return Promise.resolve(false); },
+    sound: function (name, volume) {
+      return new Promise(function (end) {
+        var a = new Audio('sounds/' + name + '.mp3');
+        a.volume = volume;
+        a.addEventListener('ended', function () { end(true); });
+        a.addEventListener('error', function () { end(false); });
+        Promise.resolve(a.play()).catch(function () { end(false); });
+      }).catch(function () { return false; });
+    },
     vaultRead: fakeVaultRead,
     vaultWrite: fakeVaultWrite,
     vaultRoot: function () { return Promise.resolve({ path: '', exists: false }); },

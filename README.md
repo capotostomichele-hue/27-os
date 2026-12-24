@@ -214,7 +214,7 @@ No framework and no build step: the page is plain HTML, CSS and JavaScript in a 
 
 | Command, from this folder | What it checks |
 |---|---|
-| `node --test tests/*.test.js` | rules, food, gym, game, notes |
+| `node --test tests/*.test.js` | rules, food, gym, game, notes, sounds |
 | `tools/headless-check.sh` | every tab in headless Chrome, with invented data |
 | `(cd phone/worker && node --test)` | the Worker of the phone |
 | `phone/tools/pwa-check.sh` | the phone page in headless Chrome |

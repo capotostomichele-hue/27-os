@@ -963,6 +963,7 @@
   function changed(date, quiet) {
     var prev = game;
     replay();
+    if (ui.fxAnchor && !quiet) ui.hold = ui.fxAnchor.key; // keepPlace: the control just used stays under the pointer
     feedback(prev, game, date);
     fireEvents();
     save(); refreshBar();
@@ -974,7 +975,7 @@
   function anchorFrom(el, row) {
     if (!el || !el.getBoundingClientRect) return null;
     var r = el.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top, row: row || null };
+    return { x: r.left + r.width / 2, y: r.top, row: row || null, key: el.getAttribute('data-key') };
   }
 
   function setVal(date, id, v) {
@@ -1350,6 +1351,7 @@
     fvSet('next', (f.mode !== 'idle' && nx ? ' · ' : '') + nx);
   }
 
+  // sounds: at most two at once, always through host.sound, never an <audio> of the page (see web/host.js)
   var playing = [], lastPlay = {};
   function playSound(name) {
     if (!soundOn() || SOUND_NAMES.indexOf(name) < 0) return;
@@ -1357,15 +1359,10 @@
     if (lastPlay[name] && now - lastPlay[name] < 300) return;
     playing = playing.filter(function (a) { return !a._done; });
     if (playing.length >= 2) return;
-    var a;
-    try { a = new Audio('sounds/' + name + '.mp3'); } catch (e) { return; }
-    var vol = state.settings.sound.volume;
-    a.volume = typeof vol === 'number' ? clamp01(vol) : 0.4;
+    var a = {}, vol = state.settings.sound.volume;
     lastPlay[name] = now;
     playing.push(a);
-    var done = function () { a._done = true; };
-    a.addEventListener('ended', done); a.addEventListener('error', done);
-    try { var p = a.play(); if (p && p.catch) p.catch(done); } catch (e) { done(); }
+    host.sound(name, typeof vol === 'number' ? clamp01(vol) : 0.4).then(function () { a._done = true; });
   }
 
   function floatText(x, y, text, kind) {
@@ -1692,8 +1689,7 @@
       try { html = fn(); } catch (e) { console.error(e); html = '<div class="banner err">' + ic('alert') + '<span>Errore nel disegnare la schermata: ' + esc(errText(e)) + '</span></div>'; }
       box.innerHTML = html;
     }
-    draw();
-    if (chartsFit()) draw();
+    keepPlace(function () { draw(); if (chartsFit()) draw(); });
     box.querySelectorAll('input[type=date],input[type=time]').forEach(markEmpty);
     if (ui.tab === 'oggi') afterOggi();
     restoreFocus(key, caret);
@@ -1705,6 +1701,24 @@
     }
   }
 
+  // Rewriting the tab must not move the page. WebKit first lays the page out without the content of container queries (@container in
+  // styles.css): for that moment it is shorter and the scroll position would go up, so the page keeps its old height until the real
+  // layout is done. Scroll anchoring is off: it would hold on to elements that were just replaced. If something above changes size, the
+  // control just used (ui.hold) stays where it was, so you can tick one habit after another.
+  function keepPlace(write) {
+    var root = document.documentElement, key = ui.hold, was = midY(key);
+    ui.hold = null;
+    root.style.minHeight = root.scrollHeight + 'px'; root.style.overflowAnchor = 'none';
+    try { write(); void root.offsetHeight; } finally { root.style.minHeight = root.style.overflowAnchor = ''; }
+    var now = midY(key);
+    if (was != null && now != null && Math.abs(now - was) >= 1) window.scrollBy(0, now - was);
+  }
+  // the middle of a control: the tick grows in with a scale, which moves its edges but not its middle. The top of a note: if you made it
+  // taller by hand, the redraw gives it its normal height back
+  function midY(key) {
+    var el = key && document.querySelector('[data-key="' + key.replace(/"/g, '') + '"]'), r = el && el.getBoundingClientRect();
+    return r ? r.top + (el.tagName === 'TEXTAREA' ? 0 : r.height / 2) : null;
+  }
   function chartsFit() {
     var changed = false;
     document.querySelectorAll('#view-' + ui.tab + ' svg.chart[data-cw]').forEach(function (s) {
@@ -7040,6 +7054,7 @@
     if (!t || t.disabled || !state) return;
     var act = t.getAttribute('data-act'), id = t.getAttribute('data-id'), d = t.getAttribute('data-date') || ui.date;
     if (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'button')) return;
+    ui.hold = ui.fxAnchor = null; // another control is used: the field just left, saved at mousedown, does not hold the page any more
     var row = t.closest('[data-row]');
     var anchor = anchorFrom(t, row ? row.getAttribute('data-row') : id);
     switch (act) {
@@ -7181,10 +7196,10 @@
       case 'edit-cancel': ui.rowEdit = null; render(); focusKey('skip:' + (id || '')); break;
       case 'skip-save':
         var rin = document.querySelector('[data-key="skip-reason"]');
-        ui.rowEdit = null; ui.fxAnchor = anchor;
+        ui.rowEdit = null; ui.fxAnchor = anchor; anchor.key = 'note:' + id; // this button goes away: «Nota» holds the row
         L.setSkip(state, d, id, rin ? rin.value.trim() : '');
         changed(d); focusKey('unskip:' + id); break;
-      case 'unskip': ui.fxAnchor = anchor; L.setSkip(state, d, id, null); changed(d); break;
+      case 'unskip': ui.fxAnchor = anchor; anchor.key = 'note:' + id; L.setSkip(state, d, id, null); changed(d); break;
       case 'note-save':
         var nin = document.querySelector('[data-key="note-text"]');
         ui.rowEdit = null; L.setNote(state, d, id, nin ? nin.value : null); changed(d); focusKey('note:' + id); break;
@@ -7199,7 +7214,7 @@
       case 'a-open': openDay(d); break;
       case 'a-alt': trAlt(d, id, anchor); break;
 
-      case 'blk-toggle': ui.fxAnchor = anchor; blkToggle(d, id); break;
+      case 'blk-toggle': blkToggle(d, id); break;
       case 'blk-add': blkAdd(); break;
       case 'blk-del': if (L.removeBlock(state, id)) { ui.blkErr = ''; save(); render(); focusKey('blk-add'); } break;
       case 'blk-reset':
